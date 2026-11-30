@@ -1,0 +1,19 @@
+{
+  "tracks": [
+    {
+      "id": "sunrise",
+      "label": "Sunrise Drive",
+      "file": "skyline-sunrise.wav"
+    },
+    {
+      "id": "dusk",
+      "label": "Dusk Fairway",
+      "file": "skyline-dusk.wav"
+    },
+    {
+      "id": "night-run",
+      "label": "Night Run",
+      "file": "skyline-night-run.wav"
+    }
+  ]
+}

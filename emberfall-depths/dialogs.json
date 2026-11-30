@@ -1,0 +1,133 @@
+{
+  "default": {
+    "start": [
+      "hello",
+      "hello-again"
+    ],
+    "questions": {
+      "hello": {
+        "text": "Hello! my name is {{npc.name}}",
+        "conditions": [
+          "!context('meets')"
+        ],
+        "answers": [
+          {
+            "text": "Hi, my name is {{hero.name}}!",
+            "conditions": [],
+            "commands": [
+              "context('meets', true)",
+              "goto('hello', 'hello-again')"
+            ]
+          },
+          {
+            "text": "Can I sell some stuff?",
+            "conditions": [
+              "hasSkill('selling')"
+            ],
+            "commands": [
+              "exit()",
+              "skill('selling')"
+            ]
+          },
+          {
+            "text": "Can I buy something?",
+            "conditions": [
+              "hasSkill('buying')"
+            ],
+            "commands": [
+              "exit()",
+              "skill('buying')"
+            ]
+          },
+          {
+            "text": "Can you heal me?",
+            "conditions": [
+              "hasSkill('heal')"
+            ],
+            "commands": [
+              "skill('heal')",
+              "goto('take-care')"
+            ]
+          },
+          {
+            "text": "Bye!",
+            "conditions": [],
+            "commands": [
+              "exit()"
+            ]
+          }
+        ]
+      },
+      "hello-again": {
+        "text": "Hello, {{hero.name}}!",
+        "conditions": [],
+        "answers": [
+          {
+            "text": "Hi, {{npc.name}}!",
+            "conditions": [],
+            "commands": [
+              "goto('hello', 'hello-again')"
+            ]
+          },
+          {
+            "text": "Can I sell some stuff?",
+            "conditions": [
+              "hasSkill('selling')"
+            ],
+            "commands": [
+              "exit()",
+              "skill('selling')"
+            ]
+          },
+          {
+            "text": "Can I buy something?",
+            "conditions": [
+              "hasSkill('buying')"
+            ],
+            "commands": [
+              "exit()",
+              "skill('buying')"
+            ]
+          },
+          {
+            "text": "Can you heal me?",
+            "conditions": [
+              "hasSkill('heal')"
+            ],
+            "commands": [
+              "skill('heal')",
+              "goto('take-care')"
+            ]
+          },
+          {
+            "text": "Bye!",
+            "conditions": [],
+            "commands": [
+              "exit()"
+            ]
+          }
+        ]
+      },
+      "take-care": {
+        "text": "Take care of yourself, {{hero.name}}",
+        "conditions": [],
+        "answers": [
+          {
+            "text": "Thanks!",
+            "conditions": [],
+            "commands": [
+              "goto('hello', 'hello-again')"
+            ]
+          },
+          {
+            "text": "Bye!",
+            "conditions": [],
+            "commands": [
+              "exit()"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

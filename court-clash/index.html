@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Court Clash - Arcade Tennis</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#0d1b20">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <div id="app">
+    <canvas id="court" tabindex="0"></canvas>
+
+    <div id="touch" class="hidden">
+      <button id="btnPause" type="button" aria-label="Pause">II</button>
+      <div id="stick"><div id="knob"></div></div>
+      <div id="touchButtons">
+        <button id="btnLob" type="button">LOB</button>
+        <button id="btnHit" type="button">HIT</button>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>COURT<span>CLASH</span></h1>
+        <p class="tag">Arcade tennis &middot; 1 or 2 players</p>
+
+        <div class="row">
+          <label>Mode</label>
+          <div class="btns">
+            <button data-mode="1" class="active">1 player</button>
+            <button data-mode="2">2 players</button>
+          </div>
+        </div>
+
+        <div class="row" id="difficultyRow">
+          <label>CPU skill</label>
+          <div class="btns">
+            <button data-difficulty="easy">Easy</button>
+            <button data-difficulty="normal" class="active">Normal</button>
+            <button data-difficulty="hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Sound</label>
+          <div class="btns">
+            <button data-sound="on" class="active">On</button>
+            <button data-sound="off">Off</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Umpire</label>
+          <div class="btns">
+            <button data-umpire="on" class="active">On</button>
+            <button data-umpire="off">Off</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="length">Set length</label>
+          <select id="length">
+            <option value="2">Short (2 games)</option>
+            <option value="3" selected>Normal (3 games)</option>
+            <option value="6">Full set (6 games)</option>
+          </select>
+        </div>
+
+        <details id="controlsBox">
+          <summary>Controls</summary>
+          <table class="keys" id="keysTable">
+            <thead>
+              <tr><th></th><th>Player 1 (blue)</th><th>Player 2 (red)</th></tr>
+            </thead>
+            <tbody id="keysBody"></tbody>
+            <tfoot>
+              <tr>
+                <td>Presets</td>
+                <td><select data-preset="0" class="preset"></select></td>
+                <td><select data-preset="1" class="preset"></select></td>
+              </tr>
+            </tfoot>
+          </table>
+          <p id="bindHint" class="status">Click a key to change it.</p>
+          <ul class="hints">
+            <li><b>Serving:</b> press once to throw the ball up, hold to wind up, and it
+              goes when the ball comes down.</li>
+            <li><b>Start early.</b> Hold the button before the ball reaches you: the longer
+              you have been winding up when it arrives, the harder you hit it and the more of
+              your aim survives. A shot thrown at the last moment goes straight back, or into
+              the net.</li>
+            <li><b>Holding the button plants you.</b> While you hold it the stick shapes the
+              shot instead of moving your feet - so working the ball only pays if you are
+              already standing where you need to be. Let go to run again.</li>
+            <li>The ring around your player means the ball is in reach, and a paler one
+              means you are planted and winding up.</li>
+            <li><b>Steer while you swing</b> to place it, and <b>keep steering for a second
+              after you hit it</b> to bend it in the air.</li>
+            <li><b>Lob</b> sends it high over somebody at the net - and the CPU will lob
+              you back if you camp there.</li>
+            <li><b>Volley</b> anything up to head height straight out of the air.</li>
+            <li><b>Hit hard to force a mistake</b>: pace takes preparation away from
+              whoever has to answer it.</li>
+            <li><b>Come to the net</b> for much sharper angles - and much less time to
+              react to what comes back.</li>
+            <li>You have two serves. Miss both and the point is gone.</li>
+          </ul>
+        </details>
+
+        <details id="scoresBox">
+          <summary>High scores <span id="scoresLevel" class="shape"></span></summary>
+          <table class="scores"><tbody id="scoresBody"></tbody></table>
+          <p id="scoresNote" class="fineprint"></p>
+        </details>
+
+        <div id="onlineSetup" class="hidden">
+          <p class="explain">
+            One player opens a match and passes on the code; the other enters it.
+            Whoever opens the match plays <b>blue</b>, the second player <b>red</b>.
+          </p>
+          <div id="roomCode" class="code hidden"></div>
+          <p id="onlineStatus" class="status"></p>
+          <div class="joinrow">
+            <input id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false">
+            <button id="join">JOIN</button>
+          </div>
+          <p class="fineprint">
+            Needs a relay: run <code>npm start</code> yourself, or put the address of a
+            Cloudflare Worker in <code>src/config.js</code>. See the README.
+          </p>
+        </div>
+
+        <div class="panelFooter">
+          <button id="start" class="primary">PLAY</button>
+          <button id="host" class="primary hidden">OPEN A NEW MATCH</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hiscore" class="overlay hidden">
+      <div class="panel small">
+        <h2>HIGH SCORE</h2>
+        <p id="hiscoreLine" class="status"></p>
+        <div class="picker">
+          <div id="hiscoreUp" class="letterRow"></div>
+          <div id="hiscoreLetters" class="letters"></div>
+          <div id="hiscoreDown" class="letterRow"></div>
+        </div>
+        <button id="hiscoreOk" class="primary">OK</button>
+        <p class="fineprint">
+          Tap the arrows, or use the stick: up and down for the letter, left
+          and right to move along, hit to confirm. Typing works too.
+        </p>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <div class="panel small">
+        <h2>PAUSED</h2>
+        <p class="status">Esc to carry on, or press resume.</p>
+        <button id="resume" class="primary">RESUME</button>
+        <button id="quit">BACK TO THE MENU</button>
+      </div>
+    </div>
+
+    <div id="netend" class="overlay hidden">
+      <div class="panel small">
+        <h2 id="netendTitle">MATCH OVER</h2>
+        <p id="netendText" class="status"></p>
+        <button id="netendBack" class="primary">BACK TO THE MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

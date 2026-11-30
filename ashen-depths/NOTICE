@@ -1,0 +1,5 @@
+ASHEN DEPTHS is a modified version of "EMBERDEEP" by jeffrichards314 (https://github.com/jeffrichards314/emberdeep),
+MIT License, Copyright (c) 2026 jeffrichards314.
+Changes: renamed and rebranded; manifest, service worker, install icons and meta tags removed (no network requests);
+Ember Surge mechanic (every 25 kills restores 1 life). All art is drawn in code and all audio is synthesized in the
+browser. No third-party assets.

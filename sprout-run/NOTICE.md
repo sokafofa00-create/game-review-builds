@@ -1,0 +1,1 @@
+SPROUT RUN is a modified version of "Blip's Grove" by Molnár Máté (https://github.com/r4nd3l/Platformer), MIT License (see LICENSE). All graphics are drawn in code and all audio is synthesized in the browser; the project contains no image or audio files. Online multiplayer and its external PeerJS script were removed.

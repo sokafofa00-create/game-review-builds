@@ -1,0 +1,6 @@
+DEAD AIR is a modified version of "The Last Signal" by Hamza Imran (https://github.com/HamzaKhanBUIC/Last-Signal),
+MIT License, Copyright (c) 2026 Hamza Imran.
+Changes: renamed and rebranded; Google Fonts import and CDN three.js removed (three.js r160 is bundled in libs/, MIT,
+Copyright 2010-2023 Three.js Authors); upstream missing-import bug in PostProcessing.js fixed; emoji removed from UI
+text; Adrenaline mechanic (collecting a signal fragment restores full stamina). All sprites and audio are generated in
+code. No third-party assets.

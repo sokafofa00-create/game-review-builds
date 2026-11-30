@@ -1,0 +1,5 @@
+COURT CLASH is a modified version of "WebTennis" by Mark Clausing
+(https://github.com/markclausing/webtennis), MIT License, Copyright (c) 2026 Mark Clausing.
+Changes: renamed; online mode, relay and shared score board removed (no network requests);
+On Fire mechanic (3 points won in a row gives your groundstrokes 12% more pace, shown in the HUD).
+All art is drawn in code and all audio is synthesized. No third-party assets.

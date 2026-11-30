@@ -1,0 +1,1 @@
+EMBERVALE is a modified version of Lanternfall by Jeremy Anderson / CptNope (https://github.com/CptNope/Laternfall), MIT License (see LICENSE). All graphics and music are generated in code; the project contains no image or audio files.

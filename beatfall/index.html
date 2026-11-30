@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="BEATFALL — a browser rhythm game with procedurally synthesized music. No downloads, no assets, just Web Audio.">
+<title>BEATFALL — Rhythm Game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a1a'/%3E%3Cg fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M16 44V20' stroke='%2300e5ff'/%3E%3Cpath d='M32 50V14' stroke='%23ff2d95'/%3E%3Cpath d='M48 44V20' stroke='%23ffd166'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="stage" aria-label="Rhythm game play field"></canvas>
+
+<!-- ===================== MENU ===================== -->
+<section id="screen-menu" class="screen">
+  <header class="brand">
+    <h1 class="logo"><span class="logo-a">BEAT</span><span class="logo-b">FALL</span></h1>
+    <p class="tagline">Four lanes. Zero audio files. Every note is synthesized in your browser.</p>
+  </header>
+
+  <div class="menu-body">
+    <div class="panel songlist-panel">
+      <h2 class="panel-title">Select track</h2>
+      <ul id="songlist" class="songlist"></ul>
+    </div>
+
+    <div class="panel detail-panel">
+      <div id="song-detail" class="song-detail"></div>
+
+      <h2 class="panel-title">Difficulty</h2>
+      <div id="difficulty-picker" class="diff-picker" role="radiogroup" aria-label="Difficulty"></div>
+
+      <div id="best-score" class="best-score"></div>
+
+      <button id="btn-play" class="btn btn-primary btn-play">PLAY</button>
+
+      <div class="menu-actions">
+        <button id="btn-settings" class="btn btn-ghost">Settings</button>
+        <button id="btn-howto" class="btn btn-ghost">How to play</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Keys <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> or <kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd> &middot; tap the lanes on touch</span>
+  </footer>
+</section>
+
+<!-- ===================== HOW TO PLAY ===================== -->
+<section id="screen-howto" class="screen modal" hidden>
+  <div class="panel modal-panel">
+    <h2 class="panel-title">How to play</h2>
+    <div class="prose">
+      <p>Notes fall down four lanes. Hit the key for a lane at the moment its note crosses the
+         glowing <strong>judgement line</strong>.</p>
+      <ul>
+        <li><b class="j-perfect">PERFECT</b> within &plusmn;45&nbsp;ms &middot;
+            <b class="j-great">GREAT</b> &plusmn;90&nbsp;ms &middot;
+            <b class="j-good">GOOD</b> &plusmn;140&nbsp;ms &middot;
+            <b class="j-miss">MISS</b> beyond that</li>
+        <li><b>Hold notes</b> (the long bars) must be pressed at the head and released after the tail.</li>
+        <li>Consecutive hits build a <b>combo</b>, and the combo multiplies every note you score &mdash;
+            a long clean run is worth far more than the same notes scattered.</li>
+        <li>The <b>life gauge</b> on the left drains on misses. Empty it and the run ends,
+            unless you switch <b>No&nbsp;Fail</b> on in settings.</li>
+        <li><kbd>Esc</kbd> pauses, <kbd>R</kbd> restarts from the top.</li>
+      </ul>
+      <p class="dim">Audio running late or early on your machine? Run <b>Calibrate</b> in settings &mdash;
+         it plays a metronome, you tap along, and it measures your offset.</p>
+    </div>
+    <button class="btn btn-primary modal-close">Got it</button>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section id="screen-settings" class="screen modal" hidden>
+  <div class="panel modal-panel">
+    <h2 class="panel-title">Settings</h2>
+
+    <div class="setting">
+      <label for="set-speed">Scroll speed <output id="out-speed"></output></label>
+      <input id="set-speed" type="range" min="1" max="12" step="1">
+    </div>
+
+    <div class="setting">
+      <label for="set-offset">Audio offset <output id="out-offset"></output></label>
+      <input id="set-offset" type="range" min="-200" max="200" step="1">
+      <p class="hint">Negative if you keep hitting <em>late</em>, positive if you hit <em>early</em>.</p>
+      <button id="btn-calibrate" class="btn btn-ghost btn-small">Calibrate&hellip;</button>
+    </div>
+
+    <div class="setting">
+      <label for="set-music">Music volume <output id="out-music"></output></label>
+      <input id="set-music" type="range" min="0" max="100" step="1">
+    </div>
+
+    <div class="setting">
+      <label for="set-sfx">Hit sound volume <output id="out-sfx"></output></label>
+      <input id="set-sfx" type="range" min="0" max="100" step="1">
+    </div>
+
+    <div class="setting toggles">
+      <label class="switch"><input id="set-nofail" type="checkbox"><span>No Fail</span></label>
+      <label class="switch"><input id="set-autoplay" type="checkbox"><span>Autoplay (demo)</span></label>
+      <label class="switch"><input id="set-fx" type="checkbox"><span>Background effects</span></label>
+    </div>
+
+    <div class="modal-actions">
+      <button id="btn-reset-scores" class="btn btn-ghost btn-small">Erase local scores</button>
+      <button class="btn btn-primary modal-close">Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CALIBRATION ===================== -->
+<section id="screen-calibrate" class="screen modal" hidden>
+  <div class="panel modal-panel calibrate">
+    <h2 class="panel-title">Calibrate</h2>
+    <p class="prose">Tap <kbd>Space</kbd> (or the pad) on every click. Sixteen taps and it is done.</p>
+    <div id="cal-beat" class="cal-beat" role="button" tabindex="0" aria-label="Tap pad">TAP</div>
+    <div id="cal-readout" class="cal-readout">&mdash;</div>
+    <div class="modal-actions">
+      <button id="btn-cal-cancel" class="btn btn-ghost">Cancel</button>
+      <button id="btn-cal-apply" class="btn btn-primary" disabled>Apply</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAUSE ===================== -->
+<section id="screen-pause" class="screen modal" hidden>
+  <div class="panel modal-panel narrow">
+    <h2 class="panel-title">Paused</h2>
+    <div class="modal-actions stack">
+      <button id="btn-resume" class="btn btn-primary">Resume</button>
+      <button id="btn-retry" class="btn btn-ghost">Restart</button>
+      <button id="btn-quit" class="btn btn-ghost">Back to tracks</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULT ===================== -->
+<section id="screen-result" class="screen" hidden>
+  <div class="panel result-panel">
+    <p id="result-song" class="result-song"></p>
+    <div class="result-grade">
+      <div id="result-grade-letter" class="grade-letter">A</div>
+      <div class="result-headline">
+        <div id="result-score" class="result-score">0</div>
+        <div id="result-acc" class="result-acc">0.00%</div>
+        <div id="result-badge" class="result-badge" hidden></div>
+      </div>
+    </div>
+    <table class="result-table">
+      <tbody>
+        <tr><th class="j-perfect">Perfect</th><td id="r-perfect">0</td>
+            <th class="j-great">Great</th><td id="r-great">0</td></tr>
+        <tr><th class="j-good">Good</th><td id="r-good">0</td>
+            <th class="j-miss">Miss</th><td id="r-miss">0</td></tr>
+        <tr><th>Max combo</th><td id="r-combo">0</td>
+            <th>Mean error</th><td id="r-error">0 ms</td></tr>
+      </tbody>
+    </table>
+    <p id="result-record" class="result-record" hidden>NEW RECORD</p>
+    <div class="modal-actions">
+      <button id="btn-result-retry" class="btn btn-ghost">Retry</button>
+      <button id="btn-result-back" class="btn btn-primary">Track select</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== AUDIO GATE ===================== -->
+<section id="screen-gate" class="screen modal" hidden>
+  <div class="panel modal-panel narrow">
+    <h2 class="panel-title">Sound is blocked</h2>
+    <p class="prose">Your browser needs one click before it will let a page make noise.</p>
+    <button id="btn-gate" class="btn btn-primary">Enable sound</button>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

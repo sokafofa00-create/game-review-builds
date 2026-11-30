@@ -1,0 +1,5 @@
+HARBOR HAUL is a modified version of "Deep Catch" by Ko Sweet (https://github.com/KoSweet/deep-catch),
+MIT License, Copyright (c) 2026 Ko Sweet.
+Changes: renamed and rebranded; YouTube Playables SDK script, icon and localhost test purse/dev hooks removed
+(no network requests); Tide Streak mechanic (every 5th paying cast earns +50%). All art is drawn in code and all
+audio is synthesized in the browser. No third-party assets.

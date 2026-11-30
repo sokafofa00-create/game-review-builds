@@ -1,0 +1,5 @@
+SKYLINE DISC GOLF is a modified version of "Retro Disc Golf" by Kyle Getson
+(https://github.com/kylegetson/retro-disc-golf), MIT License, Copyright (c) 2026 Kyle Getson.
+Changes: renamed; the three upstream MP3 tracks (unknown provenance) were removed and replaced by
+three synthesized chiptune tracks generated for this version; Hot Streak mechanic
+(two perfect snaps in a row widen the target band by 50%).

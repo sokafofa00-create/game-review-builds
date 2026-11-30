@@ -1,0 +1,1 @@
+RAIL RUSH is a modified version of Metro Dash by frankstop (https://github.com/frankstop/MetroDash), MIT License (see LICENSE). Three.js is MIT. Audio is synthesized with Web Audio. Menu/character artwork comes from the base repo and appears to be AI-generated (no provenance stated upstream). Third-party analytics script removed.

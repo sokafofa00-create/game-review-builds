@@ -1,0 +1,1 @@
+STORM CLASH is a modified version of Neon Rumble by koma (https://github.com/hao035414-cmyk/neon-rumble), MIT License (see LICENSE). All graphics and music are generated in code; the project contains no image or audio files.

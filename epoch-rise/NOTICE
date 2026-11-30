@@ -1,0 +1,5 @@
+EPOCH RISE is a modified version of "Ascesa" by Andrea Rufo
+(https://github.com/andrearufo/ascesa), MIT License, Copyright (c) 2026 Andrea Rufo.
+Changes: renamed; English is the default language (Italian remains selectable); Google Fonts, social meta,
+share-to-X and external links removed (no network requests); Lucky Strike mechanic (every 25th click pays 5x).
+All art is drawn in code. No audio. No third-party assets.

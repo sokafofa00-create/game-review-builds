@@ -1,0 +1,5 @@
+VOID TEMPEST is a modified version of "Nullstorm" by Jeremy Anderson (https://github.com/CptNope/Nullstorm),
+MIT License, Copyright (c) 2026 Jeremy Anderson.
+Changes: renamed and rebranded; Google Fonts, social meta, donation/author links, manifest and service worker removed
+(no network requests); Kill Chain mechanic (every 40 kills restores 1 bomb). All art is drawn in code and all audio is
+synthesized in the browser. No third-party assets.

@@ -1,0 +1,5 @@
+IRON FRONTIER is a modified version of "Red Horizon" by Weiping Yan
+(https://github.com/appleweiping/red-horizon-rts), MIT License, Copyright (c) 2026 Weiping Yan.
+Changes: renamed game, factions (Solar League, Iron Dominion), buildings and units; Bounty mechanic
+(destroying an enemy unit pays 10% of its cost); menu text and glyphs changed.
+All art is drawn in code and all audio is synthesized. No third-party assets.

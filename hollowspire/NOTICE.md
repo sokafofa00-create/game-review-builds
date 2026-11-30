@@ -1,0 +1,1 @@
+HOLLOWSPIRE is a modified version of Duskspire by Subterfugus (https://github.com/Subterfugus/duskspire), MIT License (see LICENSE). All art is drawn in code (SVG and emoji) and all sound is synthesized in the browser; the project contains no image or audio files.

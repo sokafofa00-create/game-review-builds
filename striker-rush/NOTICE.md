@@ -1,0 +1,1 @@
+STRIKER RUSH is a modified version of WebSoccer by Mark Clausing (https://github.com/markclausing/websoccer), MIT License (see LICENSE). All graphics are drawn in code, audio and commentary are synthesized in the browser; the only image files are the app icons. Online play and the shared score board were removed.

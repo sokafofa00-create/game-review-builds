@@ -1,0 +1,4 @@
+BEATFALL is a modified version of "PULSEGRID" by CTBot000
+(https://github.com/ctbot000/rhythm-game), MIT License, Copyright (c) 2026 CTBot000.
+Changes: renamed, Second Wind life-restore mechanic (every 50 combo), storage key changed.
+All music and sound effects are synthesized in code. No third-party assets.

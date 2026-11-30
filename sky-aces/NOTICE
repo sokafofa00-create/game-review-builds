@@ -1,0 +1,6 @@
+SKY ACES is a modified version of "Sky Dogfight" by Multiplayer Agent (https://github.com/multiplayeragent/sky-dogfight),
+MIT License, Copyright (c) 2026 Multiplayer Agent.
+Changes: renamed and rebranded; online multiplayer SDK, server endpoints and online leaderboard removed (solo match
+against bots only); local best-kills record; Ace Repair mechanic (every 3 kills restores 30 health); player-facing
+status text rewritten. All models are built in code, no image or audio files.
+Includes three.js r170 (libs/three.module.min.js), MIT License, Copyright 2010-2024 Three.js Authors.

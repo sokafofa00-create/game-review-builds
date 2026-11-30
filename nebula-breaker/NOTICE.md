@@ -1,0 +1,1 @@
+NEBULA BREAKER is a modified version of Cosmic Assault by JP Velasco (https://github.com/jpvelasco/cosmic-assault), MIT License (see LICENSE). All art is code-drawn and audio is synthesized in-engine.

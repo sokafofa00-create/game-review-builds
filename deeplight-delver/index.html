@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Deeplight Delver</title>
+  <script src="js/phaser.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main id="shell">
+    <div id="game"></div>
+    <section id="hud" aria-label="Deeplight Delver HUD">
+      <div class="top-left">
+        <div class="brand">
+          <i class="brand-mark" aria-hidden="true"></i>
+          <div>
+            <strong>Deeplight Delver</strong>
+            <span id="worldLabel">New descent</span>
+          </div>
+        </div>
+        <div class="status-panel" aria-label="Survival telemetry">
+          <div class="stat stat-health" title="Health">
+            <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 14.3C8 14.3 1.5 10.4 1.5 5.7 1.5 3.8 2.9 2.5 4.7 2.5 5.9 2.5 7.2 3.2 8 4.5 8.8 3.2 10.1 2.5 11.3 2.5 13.1 2.5 14.5 3.8 14.5 5.7 14.5 10.4 8 14.3 8 14.3Z"/></svg></span>
+            <div class="stat-meter"><div class="bar health"><i id="healthBar"></i></div></div>
+            <span class="stat-val" id="healthText">100</span>
+          </div>
+          <div class="stat stat-energy" title="Energy">
+            <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9.2 1 3.4 9h3.3l-.7 6 6.4-8.6H9z"/></svg></span>
+            <div class="stat-meter"><div class="bar energy"><i id="energyBar"></i></div></div>
+            <span class="stat-val" id="energyText">100</span>
+          </div>
+          <div class="stat stat-depth" title="Depth">
+            <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11L8 8.5z"/><path d="M2.5 8h11L8 13z"/></svg></span>
+            <div class="stat-meter"><div class="bar depth"><i id="depthBar"></i></div></div>
+            <span class="stat-val" id="depthText">0 m</span>
+          </div>
+          <div class="stat stat-light" title="Light">
+            <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.1"/><path d="M8 .8v2.4M8 12.8v2.4M.8 8h2.4M12.8 8h2.4M3 3l1.7 1.7M11.3 11.3 13 13M13 3l-1.7 1.7M4.7 11.3 3 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span>
+            <div class="stat-meter"><div class="bar light"><i id="lightBar"></i></div></div>
+            <span class="stat-val" id="lightText">Surface</span>
+          </div>
+          <div class="stat stat-shadow" title="Shadow pressure">
+            <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M1.5 8S4.2 3.6 8 3.6 14.5 8 14.5 8 11.8 12.4 8 12.4 1.5 8 1.5 8Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2.1"/></svg></span>
+            <div class="stat-meter"><div class="bar shadow"><i id="shadowBar"></i></div></div>
+            <span class="stat-val" id="shadowText">Still</span>
+          </div>
+        </div>
+        <div class="tool-panel">
+          <i class="pick-icon" aria-hidden="true"></i>
+          <div class="tool-copy">
+            <label><span>Pickaxe</span><span id="pickTierText">Tier 1</span></label>
+            <strong id="pickHudText">Rust pick</strong>
+            <label><span>Damage</span><span id="damageText">1</span></label>
+            <label><span>Gear</span><span id="gearText">Headlamp</span></label>
+            <label><span>Action</span><span id="actionText">Explore</span></label>
+            <label><span>Target</span><span id="targetText">None</span></label>
+          </div>
+        </div>
+        <div class="action-strip" aria-label="Quick actions">
+          <div class="action-chip"><b>Mine/Hit</b><span>LMB</span></div>
+          <div class="action-chip"><b>Place/Use</b><span>RMB</span></div>
+          <div class="action-chip"><b>Attack</b><span>F</span></div>
+          <div class="action-chip"><b>Interact</b><span>E</span></div>
+          <div class="action-chip recall-chip"><b>Recall</b><span id="recallText">R</span></div>
+        </div>
+        <div class="objective-panel" aria-label="Expedition contract">
+          <div class="objective-head">
+            <span>Contract</span>
+            <strong id="contractTitle">Shaft order</strong>
+          </div>
+          <div class="objective-progress"><i id="contractBar"></i></div>
+          <small id="contractText">0/0</small>
+          <em id="contractReward">Reward ready</em>
+        </div>
+        <div class="biome-panel" aria-label="Biome properties">
+          <div class="biome-head">
+            <span>Biome</span>
+            <strong id="biomeName">Surface Ruins</strong>
+          </div>
+          <small id="biomeEffects">Daylight recovery</small>
+          <em id="biomeLore">The guild camp marks the last honest sky.</em>
+        </div>
+        <div id="mysteryPanel" class="mystery-panel hidden" aria-label="Hidden expedition purpose">
+          <div class="mystery-head">
+            <span>Mystery</span>
+            <strong id="mysteryTitle">No signal</strong>
+          </div>
+          <div class="mystery-progress"><i id="mysteryBar"></i></div>
+          <small id="mysteryText">Keep digging.</small>
+          <em id="mysteryNote">Field notes will appear when something does not fit.</em>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button id="menuToggle" class="icon-button" type="button" title="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
+        <button id="campToggle" class="icon-button" type="button" title="Camp (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20 12 4l7 16"/><path d="M9 20l3-7 3 7"/><path d="M12 4v9"/></svg>
+        </button>
+        <button id="helpToggle" class="icon-button" type="button" title="Controls">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 8a3 3 0 1 1 5.4 1.8c-.9.8-1.8 1.4-1.8 3.2"/><path d="M12 17h.01"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg>
+        </button>
+        <button id="craftToggle" class="icon-button" type="button" title="Crafting (E)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3 17.5 3.5l3 3-2.8 2.8"/><path d="m3.7 20.3 8.8-8.8"/><path d="m13.5 5.5 5 5"/><path d="M5 5h4v4H5z"/><path d="M15 15h4v4h-4z"/></svg>
+          <span id="craftBadge" class="craft-badge hidden">0</span>
+        </button>
+        <button id="packToggle" class="icon-button" type="button" title="Backpack (B)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V6a5 5 0 0 1 10 0v1"/><path d="M5 7h14l1 13H4z"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
+        </button>
+        <button id="mapToggle" class="icon-button" type="button" title="Map (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg>
+        </button>
+        <button id="muteToggle" class="icon-button" type="button" title="Sound">
+          <svg id="muteIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <button id="saveBtn" class="icon-button" type="button" title="Save">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h14l2 2v14H4z"/><path d="M8 4v6h8V4"/><path d="M8 20v-6h8v6"/></svg>
+        </button>
+        <button id="pauseBtn" class="icon-button" type="button" title="Pause (Esc)">
+          <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>
+        </button>
+      </div>
+      <div id="perfChip" class="perf-chip perf-good" hidden style="display:none" aria-label="Runtime performance">
+        <span>FPS</span>
+        <strong id="fpsText">--</strong>
+        <small id="frameText">-- ms</small>
+        <em id="perfMetaText">warming</em>
+      </div>
+
+      <div id="toast" class="toast" role="status"></div>
+      <div id="eventChip" class="event-chip hidden" role="status">
+        <span id="eventName">Ore surge</span>
+        <strong id="eventTimer">0s</strong>
+        <small id="eventNote">Fresh seams loosen.</small>
+      </div>
+      <div id="bossBar" class="boss-bar hidden" aria-label="Boss health">
+        <div>
+          <span id="bossName">Abyss Warden</span>
+          <b id="bossHp">100%</b>
+        </div>
+        <i><b id="bossFill"></b></i>
+      </div>
+      <button id="craftReady" class="craft-ready hidden" type="button">
+        <span>Craft ready</span>
+        <strong id="craftReadyText">Open workshop</strong>
+      </button>
+      <div id="achievementToast" class="achievement-toast hidden" role="status">
+        <span>Achievement unlocked</span>
+        <strong id="achievementToastName">First Spark</strong>
+        <small id="achievementToastNote">Mine your first block.</small>
+      </div>
+
+      <aside id="pauseMenu" class="pause-menu hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Deeplight Delver</strong>
+            <span>Expedition paused</span>
+          </div>
+          <button id="closeMenu" class="icon-button" type="button" title="Resume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="menu-hero">
+          <i class="menu-sigil" aria-hidden="true"></i>
+          <div>
+            <strong>Route Control</strong>
+            <span>Save, recover, or start a clean descent.</span>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="resumeBtn" class="menu-action primary" type="button">
+            <i class="menu-icon icon-resume" aria-hidden="true"></i>
+            <span><b>Resume</b><small>Return to the current route</small></span>
+          </button>
+          <button id="menuSaveBtn" class="menu-action" type="button">
+            <i class="menu-icon icon-save-run" aria-hidden="true"></i>
+            <span><b>Save</b><small>Store the expedition state</small></span>
+          </button>
+          <button id="menuRespawnBtn" class="menu-action" type="button">
+            <i class="menu-icon icon-camp-run" aria-hidden="true"></i>
+            <span><b>Restart at camp</b><small>Recover at the active anchor</small></span>
+          </button>
+          <button id="menuNewWorldBtn" class="menu-action danger" type="button">
+            <i class="menu-icon icon-new-run" aria-hidden="true"></i>
+            <span><b>New world</b><small>Discard this descent and reroll</small></span>
+          </button>
+        </div>
+        <div class="achievement-panel">
+          <div class="achievement-head">
+            <strong>Achievements</strong>
+            <span id="achievementProgress">0/0</span>
+          </div>
+          <div id="achievementList" class="achievement-list"></div>
+        </div>
+        <div class="story-panel">
+          <div class="achievement-head">
+            <strong>Field Notes</strong>
+            <span id="storyProgress">0/0</span>
+          </div>
+          <div id="storyList" class="story-list"></div>
+        </div>
+      </aside>
+
+      <aside id="helpDrawer" class="help-drawer hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Controls</strong>
+            <span>Mining, building, survival</span>
+          </div>
+          <button id="closeHelp" class="icon-button" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="help-list">
+          <div class="help-row"><span><kbd>A</kbd><kbd>D</kbd></span><span>Move left and right</span></div>
+          <div class="help-row"><span><kbd>W</kbd><kbd>S</kbd></span><span>Climb ladders. Hold S on a platform to drop through</span></div>
+          <div class="help-row"><span><kbd>Shift</kbd></span><span>Sprint (drains energy)</span></div>
+          <div class="help-row"><span><kbd>Space</kbd></span><span>Jump. Double jump with Cave boots</span></div>
+          <div class="help-row"><span><kbd>LMB</kbd></span><span>Mine blocks or hit an enemy under the cursor</span></div>
+          <div class="help-row"><span><kbd>E</kbd></span><span>Open chests, read road signs, use campfires. If nothing is close, open crafting</span></div>
+          <div class="help-row"><span><kbd>B</kbd><kbd>I</kbd></span><span>Open the backpack. The bottom bar is only your quick belt</span></div>
+          <div class="help-row"><span><kbd>RMB</kbd></span><span>Place the selected item. Field kits are used; glow caps plant onto open air, otherwise eaten</span></div>
+          <div class="help-row"><span><kbd>1</kbd>-<kbd>9</kbd></span><span>Select hotbar slot (mouse wheel works too)</span></div>
+          <div class="help-row"><span><kbd>F</kbd></span><span>Swing at enemies in front of you</span></div>
+          <div class="help-row"><span><kbd>R</kbd></span><span>Recall to the active campfire anchor when the route turns bad</span></div>
+          <div class="help-row"><span><kbd>C</kbd></span><span>Open camp services. Resting sets that campfire as your anchor</span></div>
+          <div class="help-row"><span><kbd>M</kbd></span><span>Toggle the minimap</span></div>
+          <div class="help-row"><span><kbd>Gel</kbd></span><span>Slimes and crawlers drop gel for torches and charges</span></div>
+          <div class="help-row"><span><kbd>Coins</kbd></span><span>Mobs and chests drop coins for merchant recovery kits</span></div>
+          <div class="help-row"><span><kbd>Relics</kbd></span><span>Secret caches and bosses unlock late-game charms and gear</span></div>
+          <div class="help-row"><span><kbd>Rest</kbd></span><span>Health slowly regenerates when safe, lit, and out of combat</span></div>
+          <div class="help-row"><span><kbd>Esc</kbd></span><span>Pause or resume</span></div>
+        </div>
+      </aside>
+
+      <aside id="campDrawer" class="camp-drawer hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Campfire</strong>
+            <span id="campStatus">Find a campfire</span>
+          </div>
+          <button id="closeCamp" class="icon-button" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div id="campServices" class="camp-services"></div>
+      </aside>
+
+      <aside id="craftDrawer" class="craft-drawer hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Workshop</strong>
+            <span id="pickText">Rust pick</span>
+          </div>
+          <button id="closeCraft" class="icon-button" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div id="craftTabs" class="craft-tabs"></div>
+        <div class="drawer-body">
+          <div id="inventoryGrid" class="inventory-grid"></div>
+          <div id="recipes" class="recipes"></div>
+        </div>
+      </aside>
+
+      <aside id="packDrawer" class="pack-drawer hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Backpack</strong>
+            <span id="packSummary">0 stacks</span>
+          </div>
+          <button id="closePack" class="icon-button" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="pack-meter" aria-hidden="true"><i id="packFill"></i></div>
+        <div class="drawer-body pack-body">
+          <div class="pack-note">
+            <strong>Stored materials</strong>
+            <span id="packHint">Hotbar slots 1-9 stay ready while everything else lives here.</span>
+          </div>
+          <div id="packGrid" class="inventory-grid pack-grid"></div>
+        </div>
+      </aside>
+
+      <aside id="minimapPanel" class="minimap-panel hidden">
+        <div class="drawer-head">
+          <div>
+            <strong>Map</strong>
+          </div>
+          <button id="closeMap" class="icon-button" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <canvas id="minimapCanvas" width="180" height="300"></canvas>
+      </aside>
+
+      <button id="interactPrompt" class="interact-prompt hidden" type="button" aria-live="polite">
+        <span id="interactKey" class="interact-key">E</span>
+        <span class="interact-copy">
+          <strong id="interactAction">Open</strong>
+          <em id="interactName">Supply chest</em>
+        </span>
+        <small id="interactHint">Nearby</small>
+      </button>
+
+      <div id="hotbar" class="hotbar" aria-label="Hotbar"></div>
+
+      <div id="deathPanel" class="death-panel hidden">
+        <h1>Descent failed</h1>
+        <p id="deathCause">The lift pulled you back to the surface with part of the haul lost.</p>
+        <div id="deathStats" class="death-stats"></div>
+        <div class="death-actions">
+          <button id="respawnBtn" type="button">Respawn</button>
+          <button id="newWorldBtn" type="button">New world</button>
+        </div>
+      </div>
+
+      <div id="forgePanel" class="death-panel forge-panel hidden">
+        <h1 id="forgeTitle">The forge answers</h1>
+        <p id="forgeBody"></p>
+        <div class="death-actions">
+          <button id="forgeCompleteBtn" type="button">Complete the rescue</button>
+          <button id="forgeKeepBtn" type="button">Keep mining</button>
+        </div>
+      </div>
+
+      <div id="damageFlash" class="damage-flash" aria-hidden="true"></div>
+
+      <div class="mobile-controls" aria-label="Touch controls">
+        <div class="mobile-cluster">
+          <button data-hold="left" type="button">L</button>
+          <button data-hold="right" type="button">R</button>
+        </div>
+        <div class="mobile-cluster">
+          <button data-tap="attack" class="tall" type="button">A</button>
+          <button data-tap="mine" class="tall" type="button">M</button>
+          <button data-tap="place" class="tall" type="button">P</button>
+          <button data-tap="jump" class="tall" type="button">J</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/camp.js"></script>
+  <script src="js/biomes.js"></script>
+  <script src="js/lore.js"></script>
+  <script src="js/worldgen-director.js"></script>
+  <script src="js/poi.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/action-rules.js"></script>
+  <script src="js/mob-sensors.js"></script>
+  <script src="js/mob-ai.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/asset-data.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

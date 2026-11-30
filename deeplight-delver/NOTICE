@@ -1,0 +1,4 @@
+Deeplight Delver is modified from AbyssForge by RiseFox (https://github.com/RiseFox/abyssforge), MIT License, see LICENSE.
+Changes: rebrand, local Phaser bundle (no CDN), Delver's Rhythm mining-streak mechanic.
+Phaser 3.90.0 (js/phaser.min.js) is MIT licensed, (c) Photon Storm Ltd.
+Bundled CC0 art/sprites: see docs/THIRD_PARTY_ASSETS.md and assets/external/.

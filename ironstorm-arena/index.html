@@ -815,7 +815,7 @@
                           each; 66 to a page, Q/E, the mouse wheel or a click on PAGE turns them), MEDALS (the gallery in three columns, earned in gold), OPTIONS
                           (OPTION_ITEMS: difficulty, music, SFX, shake, post FX, flashes: FULL or REDUCED, which drops impact frames and dims screen
                           flashes, mutator, keys: rebinds the keyboard, controls). Play modes in the left column, extras in the right. Keyboard, mouse or pad; Esc / B, < BACK
-                          or a right click backs out. A touch-only device with no pad is told it needs a keyboard and mouse or a gamepad, and runs
+                          or a right click backs out. On a phone or tablet an on-screen pad appears during a run only (left stick moves, right stick aims and shoots at the rim, buttons for jump, dash, kick, hook, sentry, mine, weapon cycle and pause); it is not built on desktop. A touch device is no longer held at the title, and runs
                           wait for a key press or pad input. Met foes are kept in localStorage.
     Gamepad ............. standard-mapping pads: LS move (down + A drops), RS aim (crosshair rides 70 px out), RT fire,
                           LT mine, A jump, B dash, X kick, Y hook, RB sentry, hold LB for the wheel (RS picks), D-pad
@@ -1268,18 +1268,72 @@ const dailyArena = (day = dayKey()) => Math.floor(seeded(day)() * ARENAS.length)
 //  LS move (down + jump drops), RS aim, and by default RT fire, LT mine, A jump, B dash, X kick, Y hook, RB sentry,
 //  hold LB wheel, D-pad up/down cycle weapons, Start pause; OPTIONS > KEYS rebinds those (PAD_BINDS, #167).
 //  Menus always take D-pad / LS, A pick, B back, and the D-pad's left and right always move.
+// ---- on-screen touch controls: built only on phones and tablets (coarse primary pointer), and they feed the same virtual-pad path as a real gamepad ----
+const TOUCHPAD = (() => {
+  const T = { enabled: false, ax: [0, 0, 0, 0], btn: {}, fire: false };
+  try { T.enabled = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (err) { T.enabled = false; }
+  if (!T.enabled) return T;
+  const css = document.createElement('style');
+  css.textContent = '#tp{position:fixed;inset:0;z-index:60;pointer-events:none;-webkit-user-select:none;user-select:none;touch-action:none;font:bold 13px system-ui,sans-serif}' +
+    '#tp .z{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;color:#ffe9c8;background:rgba(40,28,24,.45);border:2px solid rgba(255,170,90,.55);border-radius:50%;text-shadow:0 1px 2px #000}' +
+    '#tp .z.on{background:rgba(255,150,60,.55)}#tp .r{border-radius:14px}' +
+    '#tp .k{position:absolute;border-radius:50%;background:rgba(255,190,120,.7);border:2px solid rgba(255,235,200,.8);pointer-events:none}';
+  document.head.appendChild(css);
+  const root = document.createElement('div'); root.id = 'tp'; document.body.appendChild(root);
+  const mk = (cls, style, txt) => { const d = document.createElement('div'); d.className = 'z ' + cls; Object.assign(d.style, style); if (txt) d.textContent = txt; root.appendChild(d); return d; };
+  const stick = (side, idx, onMove) => {
+    const R = 62, base = mk('', { [side]: '22px', bottom: '22px', width: R * 2 + 'px', height: R * 2 + 'px' });
+    const knob = document.createElement('div'); knob.className = 'k'; Object.assign(knob.style, { width: '54px', height: '54px', left: R - 27 + 'px', top: R - 27 + 'px' }); base.appendChild(knob);
+    let id = null;
+    const set = e => {
+      const b = base.getBoundingClientRect(); let dx = (e.clientX - b.left - R) / R, dy = (e.clientY - b.top - R) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      T.ax[idx] = dx; T.ax[idx + 1] = dy; knob.style.left = R - 27 + dx * R * 0.8 + 'px'; knob.style.top = R - 27 + dy * R * 0.8 + 'px'; onMove(Math.min(m, 1));
+    };
+    const end = () => { id = null; T.ax[idx] = T.ax[idx + 1] = 0; knob.style.left = R - 27 + 'px'; knob.style.top = R - 27 + 'px'; onMove(0); base.classList.remove('on'); };
+    base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; base.setPointerCapture(id); base.classList.add('on'); set(e); });
+    base.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); set(e); } });
+    for (const t of ['pointerup', 'pointercancel']) base.addEventListener(t, e => { if (e.pointerId === id) end(); });
+  };
+  stick('left', 0, () => {});
+  stick('right', 2, m => { T.fire = m > 0.55; });           // push the aim stick out to the rim to shoot
+  const btn = (id, label, style, cls = '') => {
+    const d = mk(cls, { width: '58px', height: '58px', ...style }, label); let pid = null;
+    d.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; d.setPointerCapture(pid); T.btn[id] = true; d.classList.add('on'); });
+    for (const t of ['pointerup', 'pointercancel']) d.addEventListener(t, e => { if (e.pointerId === pid) { T.btn[id] = false; pid = null; d.classList.remove('on'); } });
+  };
+  btn('jump', 'JUMP', { right: '170px', bottom: '34px', width: '66px', height: '66px' });
+  btn('dash', 'DASH', { right: '30px', bottom: '170px' });
+  btn('kick', 'KICK', { right: '100px', bottom: '160px' });
+  btn('hook', 'HOOK', { right: '176px', bottom: '116px' });
+  btn('sentry', 'SENT', { left: '160px', bottom: '150px' });
+  btn('mine', 'MINE', { left: '160px', bottom: '84px' });
+  btn('prev', '\u25C0', { left: 'calc(50% - 112px)', bottom: '10px', width: '52px', height: '38px' }, 'r');
+  btn('next', '\u25B6', { left: 'calc(50% + 60px)', bottom: '10px', width: '52px', height: '38px' }, 'r');
+  btn('pause', 'II', { right: '16px', top: '82px', width: '52px', height: '34px' }, 'r');
+  T.show = on => { if (T.shown !== on) { T.shown = on; root.style.display = on ? '' : 'none'; if (!on) { T.btn = {}; T.fire = false; T.ax = [0, 0, 0, 0]; } } };
+  T.show(false);
+  return T;
+})();
 const PAD = {
   b: [], prev: [], ax: [0, 0, 0, 0], on: false, active: false, gp: null, stickY: 0, prevStickY: 0, stickX: 0, prevStickX: 0, rumbleAt: 0,
   poll() {
+    if (TOUCHPAD.enabled) { const gs = window.game && window.game.scene.getScene('Game'); TOUCHPAD.show(!!(gs && gs.sys.isActive() && gs.state === 'play')); }
     let gp = null;
     try { if (navigator.getGamepads) for (const p of navigator.getGamepads()) if (p && p.connected) { gp = p; break; } } catch (err) { gp = null; }
-    this.gp = gp; this.on = !!gp; this.prev = this.b;
+    this.gp = gp; this.on = !!gp || TOUCHPAD.enabled; this.prev = this.b;
     this.b = gp ? gp.buttons.map(x => x.value) : [];
+    if (!gp && TOUCHPAD.enabled) {                                    // the on-screen pad stands in for a gamepad
+      const v = [], T = TOUCHPAD; for (const id of Object.keys(PAD_BINDS)) if (T.btn[id]) v[PAD_BINDS[id]] = 1;
+      if (T.fire) v[PAD_BINDS.fire] = 1;
+      for (let i = 0; i < 17; i++) v[i] = v[i] || 0;
+      this.b = v;
+    }
     const st = (x, y) => Math.hypot(x, y) < 0.22 ? [0, 0] : [x, y];     // radial dead zone per stick (a per-axis one kills shallow angles)
     this.ax = gp ? [...st(gp.axes[0] || 0, gp.axes[1] || 0), ...st(gp.axes[2] || 0, gp.axes[3] || 0)] : [0, 0, 0, 0];
+    if (!gp && TOUCHPAD.enabled) this.ax = [...st(TOUCHPAD.ax[0], TOUCHPAD.ax[1]), ...st(TOUCHPAD.ax[2], TOUCHPAD.ax[3])];
     this.prevStickY = this.stickY; this.stickY = this.ax[1] < -0.6 ? -1 : this.ax[1] > 0.6 ? 1 : 0;
     this.prevStickX = this.stickX; this.stickX = this.ax[0] < -0.6 ? -1 : this.ax[0] > 0.6 ? 1 : 0;
-    if (gp && (this.b.some(v => v > 0.4) || this.ax.some(v => v))) this.active = true;
+    if ((gp || TOUCHPAD.enabled) && (this.b.some(v => v > 0.4) || this.ax.some(v => v))) this.active = true;
   },
   down(i) { return (this.b[i] || 0) > 0.4; },
   jd(i) { return this.down(i) && !((this.prev[i] || 0) > 0.4); },
@@ -8188,7 +8242,7 @@ class TitleScene extends Phaser.Scene {
     this.stepDiff = stepDiff;
     this.mutLbl = new PixelLabel(this, 480, 282, 'title_mut', { maxChars: 30, scale: 2, color: '#c8a0ff', shadow: '#000000', originY: 0.5 }).setText(OPTS.mut ? 'MUTATOR: ' + MUTATORS[OPTS.mut].name : '');
     this.fx = new FX(this, 300, 5);
-    this.touchGate = touchOnly() && !PAD.on;                              // cleared by the first key press or pad input
+    this.touchGate = touchOnly() && !PAD.on && !TOUCHPAD.enabled;                              // cleared by the first key press or pad input
     this.touchNote = new PixelLabel(this, 480, 22, 'title_touch', { text: 'IRONSTORM ARENA NEEDS A KEYBOARD AND MOUSE OR A GAMEPAD', scale: 2, color: '#ff8a5a', shadow: '#000000', originY: 0.5 }).setDepth(30).setVisible(this.touchGate);
     this.rotateNote = new PixelLabel(this, 480, 40, 'title_rotate', { text: 'TURN YOUR DEVICE SIDEWAYS FOR A BIGGER VIEW', scale: 1.5, color: '#ffb347', shadow: '#000000', originY: 0.5 }).setDepth(30).setVisible(false);
     this.coarse = touchOnly();

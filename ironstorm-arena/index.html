@@ -25540,8 +25540,8 @@ class HudScene extends Phaser.Scene {
     this.ovStat5 = new PixelLabel(this, 410, 278, 'hud_ovs5', { maxChars: 52, scale: 2, color: '#c6ced8', shadow }).setDepth(9);
     this.ovScore = new PixelLabel(this, 410, 306, 'hud_ovsc', { maxChars: 16, scale: 3, color: '#ffe14a', shadow }).setDepth(9);
     this.ovBest = new PixelLabel(this, 410, 338, 'hud_ovbest', { maxChars: 16, scale: 2, color: '#5cff7a', shadow }).setDepth(9);
-    this.ovGrade = new PixelLabel(this, 822, 270, 'hud_ovgrade', { maxChars: 1, text: 'S', scale: 14, color: '#ffd040', shadow, originY: 0.5 }).setDepth(9);
-    this.ovGradeLbl = new PixelLabel(this, 822, 206, 'hud_ovgl', { text: 'GRADE', scale: 2, color: '#8f9bab', shadow, originY: 0.5 }).setDepth(9);
+    this.ovGrade = new PixelLabel(this, 170, 270, 'hud_ovgrade', { maxChars: 1, text: 'S', scale: 14, color: '#ffd040', shadow, originY: 0.5 }).setDepth(9);
+    this.ovGradeLbl = new PixelLabel(this, 170, 206, 'hud_ovgl', { text: 'GRADE', scale: 2, color: '#8f9bab', shadow, originY: 0.5 }).setDepth(9);
     this.ovPrompt = new PixelLabel(this, 480, 378, 'hud_ovp', { text: 'PRESS R OR ENTER TO RESTART', maxChars: 35, scale: 3, color: '#ffb347', shadow }).setDepth(9);
     this.ovSub = new PixelLabel(this, 480, 410, 'hud_ovsub', { text: 'ESC FOR TITLE SCREEN', scale: 2, color: '#7d8896', shadow }).setDepth(9);
     this.xhair = this.add.image(0, 0, 'xhair').setScale(2).setDepth(20).setVisible(false);
@@ -26260,8 +26260,8 @@ class HudScene extends Phaser.Scene {
     if (this.polGradeT < 1) {
       this.polGradeT = Math.min(1, this.polGradeT + dt / 0.55);
       const e = 1 - Math.pow(1 - this.polGradeT, 3), a = 1 - this.polGradeT, col = { S: 0xffd040, A: 0x5cff7a, B: 0x5cc8ff, C: 0xc6ced8, D: 0xff6a4a }[this.ovData && this.ovData.grade] || 0xffd040;
-      tg.lineStyle(3, col, a); tg.strokeCircle(822, 270, 24 + 84 * e); tg.lineStyle(1, 0xffffff, a * 0.8); tg.strokeCircle(822, 270, 12 + 60 * e);
-      tg.fillStyle(col, a); for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.26, r = 30 + 78 * e; tg.fillRect(Math.round(822 + Math.cos(an) * r) - 2, Math.round(270 + Math.sin(an) * r) - 2, 4, 4); }
+      tg.lineStyle(3, col, a); tg.strokeCircle(170, 270, 24 + 84 * e); tg.lineStyle(1, 0xffffff, a * 0.8); tg.strokeCircle(170, 270, 12 + 60 * e);
+      tg.fillStyle(col, a); for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.26, r = 30 + 78 * e; tg.fillRect(Math.round(170 + Math.cos(an) * r) - 2, Math.round(270 + Math.sin(an) * r) - 2, 4, 4); }
     }
   }
 }

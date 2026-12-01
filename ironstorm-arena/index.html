@@ -8570,7 +8570,7 @@ class TitleScene extends Phaser.Scene {
     else if (this.sub === 'armory' || this.sub === 'options' || this.sub === 'keys') { if (!this.capture) this.subKey(down ? 'down' : 'up'); }
     else if (!this.sub) { const n = this.menuItems.length; this.menuSel = (this.menuSel + (down ? 1 : n - 1)) % n; Sfx.swap(); }
   }
-  menuHintText() { return 'W/S CHOOSE   ENTER PICK   A/D DIFFICULTY   E OVERTIME   ' + (Sfx.muted ? 'M SOUND ON (MUTED)' : 'M MUTE'); }
+  menuHintText() { return 'W/S CHOOSE   ENTER PICK   LEFT/RIGHT DIFFICULTY   E OVERTIME   ' + (Sfx.muted ? 'M SOUND ON (MUTED)' : 'M MUTE'); }
   onTitlePointer(p, click) {
     if (this.started || LAB_PANEL.isOpen()) return;
     if (this.sub && click) {                                             // a page closes only through its BACK or a right click
@@ -9073,14 +9073,17 @@ class GameScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------- helpers ----
-  softLockWatch(dt) {                                                  // safety net: a last foe that cannot be reached is brought to the player
-    if (this.state !== 'play' || this.lab || this.enemiesLeft < 1 || this.enemiesLeft > 3 || this.campaignReserve > 0) { this.wdT = 0; return; }
+  softLockWatch(dt) {                                                  // safety net: when the last 1-3 live foes cannot be reached, bring them to the player
+    if (this.state !== 'play' || this.lab || this.descending) { this.wdT = 0; return; }
     if (this.wdKills !== this.stats.kills) { this.wdKills = this.stats.kills; this.wdT = 0; return; }
-    if ((this.wdT = (this.wdT || 0) + dt) < 40) return;
-    this.wdT = 25;                                                     // retry in 15 s if it was not enough
+    let alive = 0; const list = [];
+    for (const e of this.enemies.getChildren()) if (e.alive && !e.summoned) { alive++; list.push(e); }
+    if (alive < 1 || alive > 3 || list.some(e => e.def.boss)) { this.wdT = 0; return; }
+    if ((this.wdT = (this.wdT || 0) + dt) < 30) return;
+    this.wdT = 15;                                                     // retry in 15 s if it was not enough
     const pb = this.player.body, px = pb.center.x, py = pb.bottom - 6;
-    for (const e of this.enemies.getChildren()) {
-      if (!e.alive || e.def.boss || e.def.anchored || e.summoned) continue;
+    for (const e of list) {
+      if (e.def.anchored) continue;
       for (const dx of [-220, 220, -140, 140, -300, 300, -80, 80]) {
         if (!this.solidAt(px + dx, py) && !this.solidAt(px + dx, py - 14) && this.solidAt(px + dx, py + 12)) { e.body.reset(px + dx, py - 8); e.aggro = true; e.aggroT = 99; break; }
       }
@@ -25526,7 +25529,7 @@ class HudScene extends Phaser.Scene {
     // first-run coach: one prompt at a time, each clears itself when the player does the thing
     this.coachDone = (() => { try { return localStorage.getItem('meltfront.coach') === '1'; } catch (err) { return false; } })();
     this.coachStep = 0; this.coachSteps = [['A / D   MOVE', ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight']], ['SPACE   JUMP', ['Space', 'KeyW', 'ArrowUp']], ['CLICK   FIRE', ['@mouse']], ['SHIFT   DASH', ['ShiftLeft', 'ShiftRight']]];
-    this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffe08a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
+    this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffe08a', shadow, originY: 0.5 }).setDepth(10).setAlpha(0);
     const coachHit = code => { if (this.coachDone) return; const st = this.coachSteps[this.coachStep]; if (st && st[1].includes(code)) { this.coachStep++; this.coachT = 0; if (this.coachStep >= this.coachSteps.length) { this.coachDone = true; try { localStorage.setItem('meltfront.coach', '1'); } catch (err) { /* private mode */ } } } };
     window.addEventListener('keydown', e => coachHit(e.code)); window.addEventListener('mousedown', () => coachHit('@mouse'));
     this.mkLbl = new PixelLabel(this, 480, 216, 'hud_mk', { maxChars: 12, scale: 3, color: '#ffe14a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
@@ -25785,7 +25788,7 @@ class HudScene extends Phaser.Scene {
       if (station || incoming > 0 || gs.activeHostiles() > 0) {
         const [stationLabel, stationDetail] = station ? gs.routeText(station) : [];
         const label = stationLabel || (incoming > 0 ? (next?.incoming || next?.name || 'NEXT SQUAD') + ' IN ' + incoming + 'S' :
-          (op.squads[released - 1]?.name || op.name) + '  /  SQUAD ' + released + '/' + n);
+          ('SQUAD ' + Math.max(1, released) + '/' + n + '  ' + String(op.squads[released - 1]?.name || op.name || '').slice(0, 20)));
         this.routeLabel.setText(label).setVisible(true);
         g.fillStyle(0x070d12, 0.9).fillRect(328, 12, 424, 43);
         g.fillStyle(station ? 0x76e8ff : 0xffb347, 1).fillRect(328, 12, 424, 2);
@@ -25916,7 +25919,7 @@ class HudScene extends Phaser.Scene {
     const d = this.ovData; if (!d) return;
     this.ovT += dt;
     const t = this.ovT, ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3), row = i => ease((t - 0.15 * i) / 0.5), n = (v, k) => Math.round(v * k), on = i => (t >= 0.15 * i ? 1 : 0);
-    this.ovStat1.setText(`TIME ${(d.time * row(0)).toFixed(1)}S   KILLS ${n(d.kills, row(0))}/${d.total}   ACCURACY ${n(d.acc, row(0))}%`).setAlpha(on(0));
+    this.ovStat1.setText(`TIME ${(d.time * row(0)).toFixed(1)}S   KILLS ${n(d.kills, row(0))}   ACCURACY ${d.acc > 0 || d.kills > 0 ? n(d.acc, row(0)) + '%' : '-'}`).setAlpha(on(0));
     this.ovStat2.setText(`HEADSHOTS ${n(d.headshots, row(1))}   BEST COMBO X${n(d.combo, row(1))}   EXECUTES ${n(d.executes, row(1))}`).setAlpha(on(1));
     this.ovStat3.setText(`DODGES ${n(d.dodges, row(2))}   DAMAGE TAKEN ${n(d.taken, row(2))}   BEST STYLE ${d.style}`).setAlpha(on(2));
     let tg = 'TOP GUNS'; for (const [nm, k] of (d.top || [])) { const c = tg + '   ' + nm + ' ' + k; if (c.length <= 52) tg = c; }
@@ -26014,7 +26017,7 @@ class HudScene extends Phaser.Scene {
     const playing = !!(gsr && gsr.sys.isActive() && gsr.state === 'play' && gsr.campaign);
     if (!this.coachDone && playing && !this.overOn && !this.pauseOn) {
       this.coachRun = (this.coachRun || 0) + dt; const st = this.coachSteps[this.coachStep];
-      if (st && this.coachRun < 75) { if (this.coachLbl._text !== st[0]) this.coachLbl.setText(st[0]); this.coachLbl.setAlpha(this.coachRun < 1.5 ? 0 : 0.7 + 0.3 * Math.sin(this.coachRun * 5)); }
+      if (st && this.coachRun < 20) { if (this.coachLbl._text !== st[0]) this.coachLbl.setText(st[0]); this.coachLbl.setAlpha(this.coachRun < 1.5 ? 0 : 0.7 + 0.3 * Math.sin(this.coachRun * 5)); }
       else { this.coachDone = true; this.coachLbl.setAlpha(0); }
     } else this.coachLbl.setAlpha(0);
     const p = this.input.activePointer;

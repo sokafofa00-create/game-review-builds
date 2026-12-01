@@ -2962,13 +2962,19 @@ function bindTexts() {                             // rebuild every key label fr
   HINT_PAD1 = `LS MOVE  RS AIM  ${p('fire')} FIRE  ${p('jump')} JUMP  ${p('dash')} DASH  ${p('kick')} KICK  ${p('hook')} HOOK  ${p('mine')} MINE  ${p('sentry')} SENTRY`;
   HINT_PAD2 = `HOLD ${p('wheel')} WHEEL  ${dpad ? 'DPAD UP/DOWN' : p('prev') + '/' + p('next')} CYCLE  KICK GLOWING FOES  ${p('pause')} PAUSE`;
   CONTROL_LINES.length = 0;
-  CONTROL_LINES.push(['KEYBOARD', '#ffb347'], [HINT1], [HINT2],
-    ['WEAPONS  ' + SLOT_KEYS.filter(s => s.trim()).map(s => (s === '<' ? 'BKSP' : s)).join(' ')],
-    [`${arrows ? 'ARROWS' : k('LEFT') + '/' + k('RIGHT')} MOVE  ${k('W')} JUMP  ${k('S')}+${k('SPACE')} DROP  RIGHT CLICK KICK  MIDDLE CLICK MINE`],
-    [`${k('J')} FIRE ON KEYS  MOUSE WHEEL CYCLE  ${k('P')} PAUSE  ${k('R')} TWICE RESTART  ${k('M')} MUTE`],
-    [`${k('N')} SAMPLED/SYNTH SFX  ${k('B')} SAMPLED/SYNTH MUSIC   OPTIONS > KEYS REBINDS`],
-    ['GAMEPAD', '#ffb347'], [HINT_PAD1], [HINT_PAD2],
-    [`DOWN+${p('jump')} DROP  RS PICKS IN THE WHEEL  MENUS: DPAD OR LS, A PICK, B BACK`]);
+  const H = t => [t, '#ffb347'];
+  CONTROL_LINES.push(H('MOVE AND FIGHT'),
+    [`${k('A')}/${k('D')} MOVE   ${k('SPACE')} JUMP   ${k('SHIFT')} DASH   CLICK FIRE`],
+    [`${k('F')} KICK   ${k('G')} MINE   ${k('C')} HOOK   ${k('T')} SENTRY`],
+    H('WEAPONS'),
+    [`1-9 PICK   ${k('Q')}/${k('E')} OR WHEEL CYCLE   ${k('TAB')} WHEEL`],
+    H('GAME'),
+    [`${k('P')} PAUSE   ${k('R')} TWICE RESTART   ${k('M')} MUTE   ${k('V')} FX`],
+    [`OPTIONS > KEYS REBINDS EVERYTHING`],
+    H('GAMEPAD'),
+    [`LS MOVE   RS AIM   ${p('fire')} FIRE   ${p('jump')} JUMP   ${p('dash')} DASH`],
+    [`${p('kick')} KICK   ${p('hook')} HOOK   ${p('mine')} MINE   ${p('sentry')} SENTRY`],
+    [`HOLD ${p('wheel')} WHEEL   ${dpad ? 'DPAD UP/DOWN' : p('prev') + '/' + p('next')} CYCLE   ${p('pause')} PAUSE`]);
 }
 bindTexts();
 try {                                              // the keyboard's own key labels, once the browser has them
@@ -9455,7 +9461,7 @@ class GameScene extends Phaser.Scene {
 
     // weapons
     const dig = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO'];
-    for (let n = 0; n < 10; n++) if (this.jd[dig[n]] && !(n < 3 && this.perkOffer)) this.setWeapon(this.campaign ? (this.weaponSlots[n] ?? -1) : n);   // campaign: 1-9 pick the nth gun in the ribbon, in order
+    for (let n = 0; n < 10; n++) if (this.jd[dig[n]] && !(n < 3 && this.perkOffer)) this.setWeapon(this.campaign ? (this.ribSlots && this.ribSlots[n] !== undefined ? this.ribSlots[n] : -1) : n);   // campaign: 1-9 pick the nth gun in the ribbon, in order
     if (this.jd.MINUS) this.setWeapon(10);
     if (this.jd.PLUS) this.setWeapon(11);
     if (this.jd.BACKSPACE) this.setWeapon(12);
@@ -25962,15 +25968,16 @@ class HudScene extends Phaser.Scene {
     this.ovBest.setText(d.newBest ? 'NEW BEST!' : d.best > 0 ? 'BEST ' + d.best : '').setAlpha(t > 1.6 ? (d.newBest ? (Math.floor(t * 4) % 2 ? 1 : 0.45) : 0.8) : 0);
     if (t > 0.1 && t < 1.6 && (this.ovTick -= dt) <= 0) { this.ovTick = 0.06; Sfx.tink(0.35); }
     if (t >= 1.7 && !this.ovGradeShown) { this.ovGradeShown = true; this.ovGrade.setVisible(true); this.gradePop = 0.4; Sfx.rankUp(); this.onFlash(0.3); this.panelShake = 0.3; }
-    if (this.ovGradeShown) { this.gradePop = Math.max(0, this.gradePop - dt); this.ovGrade.setScale(12 + this.gradePop * 10); }
+    if (this.ovGradeShown) { this.gradePop = Math.max(0, this.gradePop - dt); this.ovGrade.setScale(12 + this.gradePop * 4); }
   }
   setOverlay(on) {
     this.overOn = on;
+    if (on) { this.tweens.killTweensOf(this.lblCombo); this.lblCombo.setAlpha(0); }
     const g = this.ovG; g.clear();
     if (on) {
       g.fillStyle(0x000000, 0.7); g.fillRect(0, 126, VIEW_W, 312);
       g.fillStyle(0xff8a1f, 1); g.fillRect(0, 126, VIEW_W, 2); g.fillRect(0, 436, VIEW_W, 2);
-      g.fillStyle(0x06070a, 0.9); g.fillRect(40, 194, 124, 140); g.lineStyle(2, 0x3a424d, 1); g.strokeRect(41, 195, 122, 138);
+      g.fillStyle(0x000000, 0.65); g.fillRect(192, 266, 700, 24); g.fillStyle(0x06070a, 0.9); g.fillRect(40, 194, 124, 140); g.lineStyle(2, 0x3a424d, 1); g.strokeRect(41, 195, 122, 138);
     }
     [this.ovTitle, this.ovStat1, this.ovStat2, this.ovStat3, this.ovStat4, this.ovStat5, this.ovScore, this.ovBest, this.ovGradeLbl, this.ovPrompt, this.ovSub, this.ovMedals].forEach(o => o.setVisible(on));
     this.ovGrade.setVisible(false);
@@ -26165,6 +26172,7 @@ class HudScene extends Phaser.Scene {
       this.ribPos = (((this.ribPos + dR * Math.min(1, rdt * 16)) % N) + N) % N; this.ribPop = Math.max(0, this.ribPop - rdt * 5);
       this.slotIcons.forEach(o => o.setVisible(false));
       this.slotKeys.forEach(o => o.setVisible(false));
+      const gsc = this.scene.get('Game'), camp = !!gsc.campaign; if (camp) gsc.ribSlots = [];
       for (const [k, i] of slots.entries()) {
         let d = k - this.ribPos; d -= Math.round(d / N) * N;
         if (N <= 9) d = k - 4;
@@ -26175,7 +26183,8 @@ class HudScene extends Phaser.Scene {
         g.lineStyle(2, sel ? 0xff8a1f : 0x2a2f37, fade); g.strokeRect(x + 1, y + 1, 30, 44);
         ic.setTint(masteryStars(WEAPONS[i].id) >= 3 ? 0xffe080 : 0xffffff);   // mastered guns show gold
         ic.setVisible(true).setPosition(x + 16, y + 28).setAlpha((lock ? 0.15 : sel ? 1 : 0.45) * fade).setScale(ic.baseS * (sel ? 1 + 0.35 * this.ribPop : 1));
-        { const camp = !!this.scene.get('Game').campaign, t = camp ? (k < 9 ? String(k + 1) : ' ') : /^[0-9]$/.test(SLOT_KEYS[i]) ? SLOT_KEYS[i] : ' '; if (kl._text !== t) kl.setText(t); }   // campaign: the first nine guns are numbered 1-9 in order, and those keys pick them
+        { const pos = Math.round(d) + 4; if (camp && pos >= 0 && pos <= 8) gsc.ribSlots[pos] = i;
+          const t = camp ? (pos >= 0 && pos <= 8 ? String(pos + 1) : ' ') : /^[0-9]$/.test(SLOT_KEYS[i]) ? SLOT_KEYS[i] : ' '; if (kl._text !== t) kl.setText(t); }   // campaign: the nine visible guns are numbered 1-9 left to right, and those keys pick them
         kl.setVisible(true).setPosition(x + 3, y + 3).setAlpha(fade * (sel ? 1 : 0.7));
       }
     }
@@ -26187,8 +26196,8 @@ class HudScene extends Phaser.Scene {
     if (this.rampA > 0 && !this.overOn) { g.fillStyle(0x06070a, 0.7); g.fillRect(850, 226, 94, 6); g.fillStyle(0xff7a2a, 1); g.fillRect(851, 227, Math.round(92 * this.rampA / TUNE.RAMPAGE.time), 4); }
     g.fillStyle(0x000000, 0.55 * this.hint1.alpha); g.fillRect(0, 494, VIEW_W, 38);   // backing strip for the control hints
     const fg = this.flashG; fg.clear();
-    let red = this.hurtA * 0.6;
-    if (this.hp > 0 && this.hp <= 30) red = Math.max(red, 0.16 + 0.34 * this.polBeat);   // throbs with the heartbeat (expansion: polish)
+    let red = this.hurtA * 0.4;
+    if (this.hp > 0 && this.hp <= 30) red = Math.max(red, 0.07 + 0.15 * this.polBeat);   // throbs with the heartbeat (expansion: polish)
     const edge = (color, a) => {
       for (let i = 0; i < 6; i++) {
         const t = 12, ins = i * t, al = a * (1 - i / 6) * 0.5;

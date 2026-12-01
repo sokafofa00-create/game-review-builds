@@ -9030,6 +9030,9 @@ class GameScene extends Phaser.Scene {
       idleT: rand(1.5, 3.5), losT: Math.random() * 0.15, sees: false, wasGround: true, airT: 0, fr: D.frame0,
       dmgAcc: 0, dmgHead: false, dmgFlushAt: 0, healAcc: 0, healFlushAt: 0, lastHs: false,
       burnT: 0, burnTick: 0, spreadT: 0, panicT: 0, panicDir: 1, kickedT: 0, lastVx: 0, summoned: false, corrodeT: 0, tbHeld: false });
+    if (kind === 'grunt' && this.campaign && this.wave >= 2 && !this.lab && Math.random() < 0.4) {   // CINDERBACK: a glowing furnace-baked grunt, tougher, bursts into fire when it dies
+      e.cinder = true; e.def = Object.assign({}, D, { hp: Math.round(D.hp * 1.6), chase: D.chase * 1.15 }); e.hp = e.def.hp; e.setTint(0xff9a5a);
+    }
     if (D.setup) this[D.setup](e, x, y, cx, cy);                      // its own fields and parts: glows, guns, timers, segments
     if (this.lab?.stationary) {
       e.body.setAllowGravity(false); e.body.setVelocity(0, 0);
@@ -10354,6 +10357,7 @@ class GameScene extends Phaser.Scene {
     if (this.perks.scav && Math.random() < 0.15) this.dropOrbs(e.body.center.x, e.body.center.y, 1);
     if (e.def.hp >= TUNE.SUPPLY.eliteHp && !e.summoned && !e.def.winDelay && Math.random() < TUNE.SUPPLY.eliteChance) this.dropCapsule(e.body.center.x, e.body.center.y);   // elites sometimes drop a power-up
     if (this.mutator === 'boom' && src !== 'volatile' && !D.tiny && !e.summoned) { const bx = e.body.center.x, by = e.body.center.y; this.time.delayedCall(120, () => { if (this.state !== 'dead') this.explode(bx, by, TUNE.VOLATILE); }); }   // DEMOLITION
+    if (e.cinder && !e.summoned) { const cx0 = e.body.center.x, cy0 = e.body.bottom - 4; this.spawnFirePatch(cx0 - 12, cy0); this.spawnFirePatch(cx0 + 12, cy0); this.fxFire(cx0, cy0 - 6, 14); }   // CINDERBACK
     if (this.mutator === 'ember' && !D.tiny && !e.summoned) this.spawnFirePatch(e.body.center.x, e.body.bottom - 4);   // SCORCHED FLOOR
     if (this.perks.volatile && src !== 'volatile' && Math.random() < 0.25) { const vx = e.body.center.x, vy = e.body.center.y; this.time.delayedCall(90, () => { if (this.state !== 'dead') this.explode(vx, vy, TUNE.VOLATILE); }); }
     if (e.summoned) return;                                            // boss spawn: doesn't count toward the wave
@@ -25536,7 +25540,7 @@ class HudScene extends Phaser.Scene {
     });
     this.lblCombo = new PixelLabel(this, 940, 104, 'hud_combo', { maxChars: 10, align: 'right', scale: 3, rows: CALL_ROWS, shadow, originY: 0.5 }).setDepth(3).setAlpha(0);
     this.lblStyleT = new PixelLabel(this, 944, 128, 'hud_stylet', { text: 'STYLE', align: 'right', scale: 2, color: '#8f9bab', shadow }).setDepth(3);
-    this.lblRank = new PixelLabel(this, 944, 166, 'hud_rank', { maxChars: 3, text: 'D', align: 'right', scale: 6, color: STYLE_RANKS[0].c, shadow, originY: 0.5 }).setDepth(3);
+    this.lblRank = new PixelLabel(this, 944, 180, 'hud_rank', { maxChars: 3, text: 'D', align: 'right', scale: 6, color: STYLE_RANKS[0].c, shadow, originY: 0.5 }).setDepth(3);
     this.hmG = this.add.graphics().setDepth(21);
     this.hint1 = new PixelLabel(this, 480, 500, 'hud_hint1', { maxChars: 80, text: HINT1, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
     this.hint2 = new PixelLabel(this, 480, 518, 'hud_hint2', { maxChars: 80, text: HINT2, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
@@ -26023,7 +26027,7 @@ class HudScene extends Phaser.Scene {
       if (r !== this.shownRank) { this.shownRank = r; this.lblRank.setStyle({ color: R.c }).setText(R.n); }
       this.styleA += ((st.pts > 4 && !this.overOn ? 1 : 0) - this.styleA) * Math.min(1, dt * 5);
       this.rankPop = Math.max(0, this.rankPop - dt);
-      this.lblRank.setAlpha(this.styleA).setScale(6 + this.rankPop * 10); this.lblStyleT.setAlpha(this.styleA * 0.9);
+      this.lblRank.setAlpha(this.styleA).setScale(6 + this.rankPop * 6); this.lblStyleT.setAlpha(this.styleA * 0.9);
       this.styleFrac = r + 1 < STYLE_RANKS.length ? clamp((st.pts - R.t) / (STYLE_RANKS[r + 1].t - R.t), 0, 1) : 1;
     }
     const age = (time - this.t0) / 1000, ha = age < 10 ? 0.9 : Math.max(0, 0.9 - (age - 10) * 0.3);   // gone after 13 s: the strip sits right over the floor you fight on

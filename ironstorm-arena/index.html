@@ -2024,6 +2024,7 @@ const SWARM_SKIP = new Set(BOSSY);                 // SWARM never doubles (or th
 const NO_ELITE = new Set([...BOSSY, 'hive', 'turret', 'mimic', 'echo', 'burrower', 'gnat', 'slagling', 'slagmid', 'slagbit', 'demo', 'mirage', 'clinger',
   'eggsac', 'eyenode']);
 const MOD_CARDS = { dark: 'BLACKOUT :: STAY IN THE LIGHT', slag: 'SLAG RAIN :: WATCH THE SKY', lowg: 'LOW GRAVITY :: MIND THE HANG TIME', melt: 'MELTDOWN :: THE FLOOR IS SLAG' };
+const LITE = { on: false, acc: 0, n: 0, bad: 0 };   // set by the frame-rate watch: halves particle counts after sustained low fps
 const POSTFX = { on: (() => { try { return localStorage.getItem('meltfront.postfx') !== '0'; } catch (err) { return true; } })() };   // V toggles bloom / warp / grading
 const STYLE_RANKS = [
   { n: 'D', t: 0, c: '#8f9bab' }, { n: 'C', t: 90, c: '#5cc8ff' }, { n: 'B', t: 220, c: '#5cff7a' }, { n: 'A', t: 400, c: '#ffe14a' },
@@ -6425,7 +6426,7 @@ const CAMPAIGN = [
     breakMs: 3200, spawnGap: 1100, damageScale: 0.8, recovery: 75, squads: [
     { foes: [['grunt', 36, 24]] },
     { name: 'HEAVY INBOUND', incoming: 'HEAVY', unlock: ['shotgun'], foes: [['heavy', 62, 24]] },
-    { name: 'DRONES INBOUND', incoming: 'DRONES', foes: [['drone', 47, 11], ['drone', 80, 6]] },
+    { name: 'DRONES INBOUND', incoming: 'DRONES', unlock: ['slug'], foes: [['drone', 47, 11], ['drone', 80, 6]] },
     { name: 'FLOOR SECURITY', foes: [['enforcer', 47, 8], ['stalker', 54, 20]] },
   ] },
   { name: 'BLACKOUT', brief: 'USE FLARES WHEN THE LIGHTS CUT', unlock: ['flare', 'net'],
@@ -6622,7 +6623,7 @@ const overtimeMode = (id, record, dated) => ({                       // OVERTIME
     let ob = loadRec(record);
     const later = dated && ob && ob.date > g.day;                     // a newer day's record stays, even if this run's day ended mid-run
     if (dated && ob && ob.date !== g.day) ob = null;                  // another day's daily doesn't count
-    const nb = !later && (!ob || g.wave + 1 > ob.wave || (g.wave + 1 === ob.wave && r.score > ob.score));
+    const nb = !later && r.score > 0 && (!ob || g.wave + 1 > ob.wave || (g.wave + 1 === ob.wave && r.score > ob.score));
     if (nb) try { localStorage.setItem(record, JSON.stringify(dated ? { date: g.day, wave: g.wave + 1, score: r.score } : { wave: g.wave + 1, score: r.score, mut: g.mutator !== 'none' ? g.mutator : undefined })); } catch (err) { /* private mode */ }
     return { best: ob ? ob.score : 0, newBest: nb, won: false, endless: true, daily: dated, waves: g.wave + 1 };
   },
@@ -6821,6 +6822,7 @@ function buildLevel4(campaign = false) {
   fill(48, 2, 4, 1);                                                                  // the ball's pivot mount
   fill(10, 21, 8, 4, 'x'); fill(8, 23, 2, 2, 'x'); fill(82, 21, 8, 4, 'x'); fill(90, 23, 2, 2, 'x');   // junk heaps
   fill(44, 18, 12, 7); fill(41, 22, 3, 3, 'x'); fill(56, 22, 3, 3, 'x');             // the dais (stand on it at row 17) + crate steps
+  fill(39, 23, 2, 2, 'x'); fill(37, 24, 2, 1, 'x'); fill(59, 23, 2, 2, 'x'); fill(61, 24, 2, 1, 'x');   // lower crates so the steps can be walked and jumped, not only jump-walked
   fill(24, 19, 9, 1); fill(67, 19, 9, 1);                                             // side platforms
   fill(5, 16, 6, 1, '='); fill(89, 16, 6, 1, '='); fill(15, 13, 7, 1, '='); fill(78, 13, 7, 1, '=');
   fill(32, 11, 6, 1, '='); fill(62, 11, 6, 1, '=');
@@ -7440,8 +7442,9 @@ const LAB_ROOMS = {
 };
 const LAB_MODIFIERS = { none: 'None', dark: 'Blackout', slag: 'Slag Rain', lowg: 'Low Gravity', melt: 'Meltdown' };
 const LAB_BOSSES = new Set(RUSH.map(([entry]) => entry[0]));
+ENEMY.cinderback = Object.assign({}, ENEMY.grunt, { name: 'CINDERBACK' });   // Lab entry: the furnace-baked grunt variant
 const LAB_ENEMIES = [...CODEX.map(([id, name]) => ({ id, name })),
-  { id: 'slagmid', name: 'SLAGLING HALF' }, { id: 'slagbit', name: 'SLAGLING BIT' }, { id: 'eggsac', name: 'EGG SAC' }, { id: 'eyenode', name: 'SHIELD NODE' }]
+  { id: 'cinderback', name: 'CINDERBACK' }, { id: 'slagmid', name: 'SLAGLING HALF' }, { id: 'slagbit', name: 'SLAGLING BIT' }, { id: 'eggsac', name: 'EGG SAC' }, { id: 'eyenode', name: 'SHIELD NODE' }]
   .sort((a, b) => a.name.localeCompare(b.name));
 const LAB_MAX_ENEMIES = 16;
 
@@ -8160,7 +8163,7 @@ class FX {
   }
   emit(x, y, o) {                                     // o.cosmetic: draw from fxRandom, leaving the seeded Math.random alone
     if (o.cosmetic && this.twin) return this.twin.emit(x, y, o);     // ...and live in the twin's list (see the constructor)
-    const n = o.n || 1, spread = o.spread === undefined ? Math.PI * 2 : o.spread, ang = o.angle || 0, j = o.jitter || 0;
+    const n = LITE.on ? Math.ceil((o.n || 1) * 0.45) : (o.n || 1), spread = o.spread === undefined ? Math.PI * 2 : o.spread, ang = o.angle || 0, j = o.jitter || 0;
     const r = o.cosmetic ? fxRandom : Math.random, rr = (a, b) => a + r() * (b - a);
     for (let i = 0; i < n; i++) {
       const p = this.pool.pop(); if (!p) return;
@@ -8258,7 +8261,7 @@ class TitleScene extends Phaser.Scene {
     const medN = loadMedals().length;
     if (best || medN) new PixelLabel(this, 480, 172, 'title_best', { text: (best ? 'BEST RUN  ' + best.grade + '  ' + best.score + (best.diff ? '  ' + best.diff : '') + mutTag(best) + '    ' : '') + 'MEDALS ' + medN + '/' + MEDALS.length, scale: 2, color: '#ffe14a', shadow: '#000000', originY: 0.5 });
     let otb = loadRec(RUN_MODES.endless.record);
-    if (otb) new PixelLabel(this, 480, 190, 'title_otbest', { text: 'OVERTIME BEST  WAVE ' + otb.wave + '  ' + otb.score + mutTag(otb), scale: 2, color: '#c8a0ff', shadow: '#000000', originY: 0.5 });
+    if (otb && otb.score > 0) new PixelLabel(this, 480, 190, 'title_otbest', { text: 'OVERTIME BEST  WAVE ' + otb.wave + '  ' + otb.score + mutTag(otb), scale: 2, color: '#c8a0ff', shadow: '#000000', originY: 0.5 });
     this.buildMenu();
     new PixelLabel(this, 480, 128, 'title_tag',{ text: 'NAILS. SHELLS. GRENADES. ROCKETS. VOLTS.', scale: 2, color: '#c6ced8', shadow: '#000000', originY: 0.5 });
     // difficulty: A/D or the arrows (or click the arrows) before starting; remembered between visits
@@ -9037,6 +9040,7 @@ class GameScene extends Phaser.Scene {
   }
 
   spawnEnemy(kind, cx, cy) {
+    const forceCinder = kind === 'cinderback'; if (forceCinder) kind = 'grunt';
     const D = ENEMY[kind], x = cx * TS + 8, flier = !!D.flier;
     const y = flier ? cy * TS + 8 : (cy + 1) * TS - D.fh / 2;
     if (this.mode.lifetime) markSeen(kind);
@@ -9049,7 +9053,7 @@ class GameScene extends Phaser.Scene {
       idleT: rand(1.5, 3.5), losT: Math.random() * 0.15, sees: false, wasGround: true, airT: 0, fr: D.frame0,
       dmgAcc: 0, dmgHead: false, dmgFlushAt: 0, healAcc: 0, healFlushAt: 0, lastHs: false,
       burnT: 0, burnTick: 0, spreadT: 0, panicT: 0, panicDir: 1, kickedT: 0, lastVx: 0, summoned: false, corrodeT: 0, tbHeld: false });
-    if (kind === 'grunt' && this.campaign && this.wave >= 2 && !this.lab && Math.random() < 0.4) {   // CINDERBACK: a glowing furnace-baked grunt, tougher, bursts into fire when it dies
+    if (kind === 'grunt' && (forceCinder || (this.campaign && this.wave >= 2 && !this.lab && Math.random() < 0.4))) {   // CINDERBACK: a glowing furnace-baked grunt, tougher, bursts into fire when it dies
       e.cinder = true; e.def = Object.assign({}, D, { hp: Math.round(D.hp * 1.6), chase: D.chase * 1.15 }); e.hp = e.def.hp; e.setTint(0xff9a5a);
     }
     if (D.setup) this[D.setup](e, x, y, cx, cy);                      // its own fields and parts: glows, guns, timers, segments
@@ -9114,6 +9118,7 @@ class GameScene extends Phaser.Scene {
     if (alive < 1 || alive > 3 || list.some(e => e.def.boss)) { this.wdT = 0; this.wdStage = 0; return; }
     if ((this.wdT = (this.wdT || 0) + dt) < 25) return;
     this.wdT = 12; this.wdStage = (this.wdStage || 0) + 1;            // 25 s of nothing, then every 12 s
+    BUS.emit('callout', this.wdStage >= 3 ? 'FOE LOST. CLEARING IT' : 'FOE LOST. RELOCATING IT');
     const pb = this.player.body, px = pb.center.x, py = pb.bottom - 6;
     for (const e of list) {
       if (this.wdStage >= 3) { this.killEnemy(e, 0, -1, 'burn'); continue; }   // third try: it is stranded for good, take it out
@@ -9242,6 +9247,11 @@ class GameScene extends Phaser.Scene {
   // ---------------------------------------------------------------- update ----
   update(time, delta) {
     const now = time;
+    if (!LITE.on && this.state === 'play' && !document.hidden) {           // frame-rate watch: 3 windows of 2 s under 28 fps switches post FX off and thins the particles
+      LITE.acc += delta; LITE.n++;
+      if (LITE.acc >= 2000) { LITE.bad = LITE.acc / LITE.n > 36 ? LITE.bad + 1 : 0; LITE.acc = 0; LITE.n = 0;
+        if (LITE.bad >= 3) { LITE.on = true; if (POSTFX.on) { POSTFX.on = false; this.applyPostFxEnabled(); } BUS.emit('callout', 'PERFORMANCE MODE'); } }
+    } else if (!LITE.on) { LITE.acc = 0; LITE.n = 0; }
     const ts = now < this.hitStopUntil ? 14 : this.wheelOn ? 6 : now < this.slowmoUntil ? 2.6 : 1;   // hit-stop / weapon wheel / slow-mo via Arcade timeScale
     this.physics.world.timeScale = ts;
     const dt = Math.min(delta, 50) / 1000 / ts;
@@ -9829,7 +9839,7 @@ class GameScene extends Phaser.Scene {
     this.fxSparks(x, y, b.kind === 'nail' ? 4 : 3, nAng, 1.7, [40, 170]);
     this.fxDust(x, y, 1);
     this.paintHole(x + ca * 1.5, y + sa * 1.5);
-    if (b.kind === 'slug') { this.spawnFirePatch(x - ca * 3, y - 4); this.fxFire(x, y, 8); }
+    if (b.kind === 'slug') { this.spawnFirePatch(x - ca * 3, y - 4, true); this.fxFire(x, y, 8); }
     if (b.kind === 'ember' && Math.random() < TUNE.DRAGON.patch) this.spawnFirePatch(x, y - 4);   // embers light the floor
     this.damageTile(Math.floor((x + ca * 1.5) / TS), Math.floor((y + sa * 1.5) / TS), b.kind === 'pellet' ? 4 : b.kind === 'parry' ? 40 : b.kind === 'rivet' ? 3 : 5);
     if (b.kind === 'nail') {
@@ -9881,7 +9891,7 @@ class GameScene extends Phaser.Scene {
     }
     if (e.kind === 'drone' || e.kind === 'mender') this.fxSparks(bx, by, 4, ang + Math.PI, 1.8);
     this.damageEnemy(e, b.dmg * (hs ? TUNE.HEADSHOT : 1), Math.cos(ang), Math.sin(ang), b.kind, hs);
-    if (b.kind === 'slug') { this.fxFire(bx, by, 10); if (Math.random() < 0.6) this.spawnFirePatch(e.body.center.x, e.body.bottom - 4); }
+    if (b.kind === 'slug') { this.fxFire(bx, by, 10); if (Math.random() < 0.6) this.spawnFirePatch(e.body.center.x, e.body.bottom - 4, true); }
   }
   onRocketHit(r, e) {
     if (!r.active || !e.alive) return;
@@ -10073,7 +10083,7 @@ class GameScene extends Phaser.Scene {
       if (!e.alive) return;                                              // a shared hit set off something (a jelly nova) that finished it
     }
     if (dmg0 < 999 && dmg > (this.stats.big || 0)) this.stats.big = dmg;   // (scripted 999 kills don't count)                 // the biggest single hit of the run
-    e.hp -= dmg; e.flashT = 0.08; e.aggro = true; e.aggroT = 5; e.lastHs = !!hs;
+    e.hp -= dmg; e.flashT = e.def.boss ? 0.03 : 0.08; e.aggro = true; e.aggroT = 5; e.lastHs = !!hs;
     { const now = this.time.now; e.hurtWin = (e.hurtWin || 0) * Math.exp(-(now - (e.hurtAt || 0)) / 1000) + dmg; e.hurtAt = now; }   // how hard it's being hit lately (underFire)
     e.dmgAcc += dmg; if (hs) e.dmgHead = true; if (!e.dmgFlushAt) e.dmgFlushAt = this.time.now + (src === 'burn' || src === 'flame' || src === 'acid' || src === 'crush' || src === 'needle' || src === 'drill' || src === 'gas' || src === 'siphon' || src === 'microwave' ? 420 : 90);   // batched damage numbers (streams batch longer)
     this.addStyle(dmg * 0.25);
@@ -10956,11 +10966,11 @@ class GameScene extends Phaser.Scene {
     this.spawnEProj(e.kind === 'tarspit' ? 'tar' : 'fire', sx, sy, dx / T, (dy - 0.5 * G * T * T) / T);
     Sfx.whoosh();
   }
-  spawnFirePatch(x, y) {
+  spawnFirePatch(x, y, own) {                                          // own: from the player's own slugger, so it never burns the player
     for (let yy = y - 4; yy < y + 70; yy += 2) if (this.standAt(x, yy)) {
       const sy = Math.floor(yy / TS) * TS;
       const [px, pw] = this.spanOn(x, sy, 38);
-      this.puddles.push({ x: px, y: sy, w: pw, t: 4, tick: 0.15, fire: true }); this.paintScorch(x, sy + 2, 12); Sfx.ignite();
+      this.puddles.push({ x: px, y: sy, w: pw, t: own ? 3 : 4, tick: 0.15, fire: true, own: !!own }); this.paintScorch(x, sy + 2, 12); Sfx.ignite();
       return;
     }
   }
@@ -12582,6 +12592,10 @@ class GameScene extends Phaser.Scene {
     for (const e of this.enemies.getChildren()) {
       if (!e.alive) continue;
       e.flashT -= dt; e.stunT -= dt; e.t += dt; e.losT -= dt; e.aggroT -= dt;
+      if (e.cinder) {                                                  // CINDERBACK cues: an ember trail, and below 40% HP it overheats: it blinks white-hot and runs 30% faster before it bursts
+        const cb = e.body; if (Math.random() < dt * 14) this.fx.emit(cb.center.x, cb.center.y - 5, { n: 1, angle: -Math.PI / 2, spread: 1.2, speed: [10, 50], life: [0.3, 0.7], size: [3, 1], cols: [0xffe46a, 0xff8a1f, 0xc03010], add: true, g: -30 });
+        if (e.hp < e.def.hp * 0.4) { if (!e.oh) { e.oh = true; e.def = Object.assign({}, e.def, { chase: e.def.chase * 1.3 }); } e.setTint(Math.floor(e.t * 10) % 2 ? 0xffffff : 0xff4a10); }
+      }
       const b = e.body, D0 = this.decoy, lure = !!D0 && Math.hypot(D0.x - b.center.x, D0.y - b.center.y) < Math.min(TUNE.DECOY.pull, Math.hypot(pcx - b.center.x, pcy - b.center.y) + 40);
       const dx = (lure ? D0.x : pcx) - b.center.x, dy = (lure ? D0.y : pcy) - b.center.y, dist = Math.hypot(dx, dy);   // a decoy close by pulls it off you
       if (lure) e.aggro = true;
@@ -21834,7 +21848,7 @@ Object.assign(GameScene.prototype, {
       if (P.tick <= 0) {
         P.tick = 0.35;
         for (const rd of this.ragdolls) if (Math.abs(rd.pts[2].x - P.x) < P.w / 2 && Math.abs(rd.pts[2].y - P.y) < 12) rd.burnT = Math.max(rd.burnT, 2);   // corpses catch too
-        if (alive && Math.abs(pb.center.x - P.x) < P.w / 2 + 5 && Math.abs(pb.bottom - P.y) < 6) this.hurtFromHazardContact(7, P.x, { burn: true, srcY: P.y + 8 });
+        if (alive && !P.own && Math.abs(pb.center.x - P.x) < P.w / 2 + 5 && Math.abs(pb.bottom - P.y) < 6) this.hurtFromHazardContact(5, P.x, { burn: true, srcY: P.y + 8 });
         for (const e of this.enemies.getChildren()) if (e.alive && !e.def.slagproof && Math.abs(e.body.center.x - P.x) < P.w / 2 + 4 && Math.abs(e.body.bottom - P.y) < 6) this.ignite(e, 1.5);
       }
     }
@@ -25225,6 +25239,8 @@ Object.assign(GameScene.prototype, {
     const L = this.liftOut;
     if (!L) { this.descend(); return; }
     this.campaignRoute = [{ x: L.x, y: L.y, label: 'TAKE THE LIFT' }]; this.routeHold = 0;
+    const rw = this.wave, rr = this.campaignRoute[0];                  // safety net: a lift that nobody can reach takes you after 45 s
+    this.time.delayedCall(45000, () => { if (this.state === 'play' && !this.ride && this.campaignRoute[0] === rr && this.wave === rw && this.liftOut === L) { BUS.emit('callout', 'LIFT SENDS FOR YOU'); this.boardLift(L); } });
     BUS.emit('wavecard', 'LIFT OPEN', this.mode.id === 'bossrush' ? 'THE NEXT BOSS AWAITS' : 'NEXT / ' + ARENAS[this.A.id % ARENAS.length].sub);
   },
   updateRide(dt, now) {                                                 // in a lift car: no control and no harm, and hidden once the doors shut
@@ -25554,7 +25570,7 @@ class HudScene extends Phaser.Scene {
     this.add.image(784, 40, 'skull').setScale(3).setDepth(3);
     new PixelLabel(this, 932, 20, 'hud_hostlbl', { text: 'HOSTILES', align: 'right', scale: 2, color: '#8f9bab', shadow }).setDepth(3);
     this.lblCount = new PixelLabel(this, 932, 52, 'hud_count', { maxChars: 2, align: 'right', scale: 4, color: '#ff5a3a', shadow, originY: 0.5 }).setDepth(3);
-    this.lblWave = new PixelLabel(this, 768, 64, 'hud_wave', { maxChars: 11, text: 'WAVE 1/' + CAMPAIGN.length, align: 'left', scale: 2, color: '#d090ff', shadow }).setDepth(3);
+    this.lblWave = new PixelLabel(this, 768, 64, 'hud_wave', { maxChars: 14, text: 'WAVE 1/' + CAMPAIGN.length, align: 'left', scale: 2, color: '#d090ff', shadow }).setDepth(3);
     this.routeLabel = new PixelLabel(this, 540, 24, 'hud_route', { maxChars: 33, scale: 2, color: '#d8dee6', shadow }).setDepth(3).setVisible(false);
     this.routeDetail = new PixelLabel(this, 540, 42, 'hud_route_detail', { maxChars: 46, scale: 1.5, color: '#ffd58c', shadow }).setDepth(3).setVisible(false);
     this.unlockCards = Array.from({ length: 3 }, (_, i) => {
@@ -25893,7 +25909,7 @@ class HudScene extends Phaser.Scene {
     if (head) this.hmHead = true;
   }
   onFlash(a) { this.flashA = Math.max(this.flashA, a * (OPTS.flash ? 0.65 : 0.2)); }
-  onWave(n, total) { this.lblWave.setText(n === 'LAB' ? n : total ? 'WAVE ' + n + '/' + total : 'OT WAVE ' + n); }
+  onWave(n, total) { this.lblWave.setText(n === 'LAB' ? n : total ? 'WAVE ' + n + '/' + total : ((this.scene.get('Game')?.mode?.dated ? 'DAILY' : 'OT') + ' WAVE ' + n)); }
   onMines(n) { this.lblMines.setText('G MINES ' + n); }
   onMinibar(name) { this.bossName.setText(name); this.bossDisp = 1; }
   onRankUp() { this.rankPop = 0.35; }

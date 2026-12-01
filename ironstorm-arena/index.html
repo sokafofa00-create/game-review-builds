@@ -911,6 +911,15 @@
   #lab-panel .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   #lab-panel #lab-error { color: #ff9c87; margin: 8px 0 0; }
   @media (max-width: 480px) { #lab-panel .lab-group { grid-template-columns: minmax(0, 1fr) 7ch; } }
+  /* Lab: pixel-terminal look to match the game */
+  #lab-dock, #lab-panel { font: bold 13px/1.5 'Courier New', ui-monospace, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; background: #070a0e; color: #cfd8e2; }
+  #lab-panel { border: 2px solid #ff8a1f; border-top-width: 6px; border-radius: 0; box-shadow: 0 0 0 2px #000, 6px 6px 0 #000; }
+  #lab-panel h1 { font-size: 28px; color: #ff8a1f; text-shadow: 3px 3px 0 #5a2808; letter-spacing: .14em; }
+  #lab-panel button, #lab-panel select, #lab-panel input, #lab-dock { border-radius: 0; border: 2px solid #3d4a58; background: #121922; }
+  #lab-panel button[type=submit] { background: #ff8a1f; border-color: #ffb347; color: #120a04; }
+  #lab-panel button:hover:not(:disabled), #lab-dock:hover { border-color: #ffe46a; }
+  #lab-panel legend { color: #ffb347; padding: 0 6px; }
+  #lab-panel p { color: #8f9bab; text-transform: none; letter-spacing: .02em; }
 </style>
 </head>
 <body>
@@ -25488,6 +25497,7 @@ class HudScene extends Phaser.Scene {
     this.lblWeapon = new PixelLabel(this, 26, 136, 'hud_wname', { maxChars: 19, align: 'left', scale: 2, color: '#ffb347', shadow }).setDepth(3);
     this.lblMines = new PixelLabel(this, 26, 156, 'hud_mines', { maxChars: 12, text: 'G MINES ' + TUNE.MINE.max, align: 'left', scale: 2, color: '#ff6a4a', shadow }).setDepth(3);
     this.lblSentry = new PixelLabel(this, 26, 176, 'hud_sentry', { maxChars: 16, text: 'T SENTRY READY', align: 'left', scale: 2, color: '#5cff7a', shadow }).setDepth(3); this.sentTxt = '';
+    this.hudBack = this.add.rectangle(18, 130, 250, 86, 0x05070a, 0.42).setOrigin(0).setDepth(2.5);   // keeps the left HUD readable over props
     // overdrive round: off-screen arrows, hit direction, wave cards, pause menu
     this.dirs = []; this.dashK = 1; this.wcT = 0; this.wcDur = 2.6; this.pauseOn = false; this.pSel = 0; this.pArm = -1; this.hudFrame = 0;
     this.pConfirm = -1; this.rArmF = 0;                                 // the pause item waiting on its confirm press; how much of mid-run R's confirm window is left
@@ -25946,7 +25956,7 @@ class HudScene extends Phaser.Scene {
     }
     [this.ovTitle, this.ovStat1, this.ovStat2, this.ovStat3, this.ovStat4, this.ovStat5, this.ovScore, this.ovBest, this.ovGradeLbl, this.ovPrompt, this.ovSub, this.ovMedals].forEach(o => o.setVisible(on));
     this.ovGrade.setVisible(false);
-    [this.lblMines, this.lblSentry, this.lblWeapon, this.lblPerks].forEach(o => o.setVisible(!on));   // they sit inside the results strip
+    [this.lblMines, this.lblSentry, this.lblWeapon, this.lblPerks, this.hudBack].forEach(o => o.setVisible(!on));   // they sit inside the results strip
     if (on) { this.medQ = []; this.medT = 0; this.medLbl.setVisible(false); this.medSub.setVisible(false); this.medG.clear(); }   // the results list the medals
   }
   update(time, delta) {

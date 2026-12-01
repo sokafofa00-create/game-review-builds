@@ -6408,7 +6408,7 @@ const SPAWNS = {                                  // [col, row] of the empty cel
 const CAMPAIGN = [
   { name: 'LOCKDOWN', brief: 'CLEAR THE PATROL WITH THE NAILGUN',
     breakMs: 3200, spawnGap: 1100, damageScale: 0.8, recovery: 75, squads: [
-    { foes: [['grunt', 11, 24], ['grunt', 24, 24]] },
+    { foes: [['grunt', 21, 24], ['grunt', 33, 24]] },
     { name: 'HEAVY INBOUND', incoming: 'HEAVY', unlock: ['shotgun'], foes: [['heavy', 62, 24]] },
     { name: 'DRONES INBOUND', incoming: 'DRONES', foes: [['drone', 47, 11], ['drone', 80, 6]] },
     { name: 'FLOOR SECURITY', foes: [['enforcer', 47, 8], ['stalker', 54, 20]] },
@@ -8358,8 +8358,8 @@ class TitleScene extends Phaser.Scene {
     this.medalRows = MEDALS.map((m, i) => {
       const x = 52 + (i % 3) * 300, y = 116 + Math.floor(i / 3) * medalRowH, on = got.includes(m.id);
       return { x, y, on,
-        name: new PixelLabel(this, x + 26, y - 6, 'title_mn' + i, { text: m.name, align: 'left', scale: 2, color: on ? '#ffd040' : '#5a636e', shadow: sh }).setDepth(21),
-        desc: new PixelLabel(this, x + 26, y + 12, 'title_md' + i, { text: m.d, align: 'left', scale: 1, color: on ? '#e8ecf0' : '#8f9bab' }).setDepth(21) };
+        name: new PixelLabel(this, x + 26, y - 6, 'title_mn' + i, { text: m.name, align: 'left', scale: 2, color: on ? '#ffd040' : '#9aa6b4', shadow: sh }).setDepth(21),
+        desc: new PixelLabel(this, x + 26, y + 12, 'title_md' + i, { text: m.d, align: 'left', scale: 1, color: on ? '#e8ecf0' : '#b4bfcb' }).setDepth(21) };
     });
     this.medalCount = new PixelLabel(this, 480, 96, 'title_mc', { text: 'COLLECTED ' + got.length + '/' + MEDALS.length, scale: 2, color: '#8f9bab', shadow: sh, originY: 0.5 }).setDepth(21);
     const armRows = Math.ceil(WEAPONS.length / 13); this.armGap = armRows > 5 ? 48 : 56;   // every gun, 13 to a row; a sixth row packs them closer so the name still fits under them
@@ -8655,7 +8655,7 @@ class TitleScene extends Phaser.Scene {
       const o = this.armImgs[this.subSel], fh = this.armGap < 56 ? 48 : 52; sg.lineStyle(2, 0xffb347, 0.6 + 0.4 * Math.sin(time / 120)); sg.strokeRect(o.x - 31, o.y - fh / 2 + 4, 62, fh);
       this.armImgs.forEach((im, i) => { const st = masteryStars(WEAPONS[i].id); for (let j = 0; j < 3; j++) { sg.fillStyle(j < st ? 0xffd040 : 0x2a2e35, 1); sg.fillRect(im.x - 9 + j * 7, im.y + 20, 5, 4); } });
     }
-    if (this.sub === 'medals') for (const r of this.medalRows) { sg.fillStyle(r.on ? 0xffd040 : 0x2a2e35, 1); sg.fillTriangle(r.x, r.y + 4, r.x + 8, r.y - 10, r.x + 16, r.y + 4); sg.fillTriangle(r.x, r.y - 4, r.x + 16, r.y - 4, r.x + 8, r.y + 10); }
+    if (this.sub === 'medals') for (const r of this.medalRows) { sg.fillStyle(r.on ? 0xffd040 : 0x5a636e, 1); sg.fillTriangle(r.x, r.y + 4, r.x + 8, r.y - 10, r.x + 16, r.y + 4); sg.fillTriangle(r.x, r.y - 4, r.x + 16, r.y - 4, r.x + 8, r.y + 10); }
   }
   update(time, delta) {
     const dt = Math.min(delta, 50) / 1000;
@@ -8713,7 +8713,7 @@ class GameScene extends Phaser.Scene {
     this.ride = null; this.liftIn = this.liftOut = null; this.liftG = this.liftCoverG = this.fixG = null; this.fixtures = []; this.coolant = 0; this.powerCut = false;   // the lift, Act 03's valves, Act 05's breaker
     this.physics.world.timeScale = 1;
     this.physics.world.setBounds(0, 0, LW, LH);       // default bounds = canvas size, far too small
-    this.state = 'play'; this.overShown = false; this.needReset = true; this.graceUntil = this.time.now + 3000;                  // 3 s of spawn grace so a first-time player can find the keys
+    this.state = 'play'; this.overShown = false; this.needReset = true; this.graceUntil = this.time.now + 5000;                  // 3 s of spawn grace so a first-time player can find the keys
     this.stats = { t0: this.time.now, shots: 0, hits: 0, kills: 0, taken: 0, executes: 0, dodges: 0, wk: {} };
     this.playSaved = 0;                                                 // ms of this.stats.t0's span already added to LIFE.time
     this.weapon = this.lab ? weaponSlot(this.lab.weapon) : 0; this.nextFire = 0; this.wNext = []; this.aim = 0; this.aimMode = 'keys'; this.lastAimMode = null; this.facing = 1; this.aimPt = null;
@@ -25197,7 +25197,7 @@ Object.assign(GameScene.prototype, {
     const L = this.liftOut;
     if (!L) { this.descend(); return; }
     this.campaignRoute = [{ x: L.x, y: L.y, label: 'TAKE THE LIFT' }]; this.routeHold = 0;
-    BUS.emit('wavecard', 'LIFT OPEN', 'NEXT / ' + ARENAS[this.A.id % ARENAS.length].sub);
+    BUS.emit('wavecard', 'LIFT OPEN', this.mode.id === 'bossrush' ? 'THE NEXT BOSS AWAITS' : 'NEXT / ' + ARENAS[this.A.id % ARENAS.length].sub);
   },
   updateRide(dt, now) {                                                 // in a lift car: no control and no harm, and hidden once the doors shut
     const R = this.ride, L = R.lift, b = this.player.body;
@@ -25322,7 +25322,7 @@ Object.assign(GameScene.prototype, {
     const arena = this.A.id % ARENAS.length, nx = ARENAS[arena], L = this.liftOut;
     if (L) Object.assign(L, { st: 'leave', k: 0, lamp: 'down' });
     if (this.ride) this.ride.st = 'down';
-    BUS.emit('wavecard', 'DESCENDING', 'NEXT / ' + nx.sub);
+    BUS.emit('wavecard', 'DESCENDING', this.mode.id === 'bossrush' ? 'THE NEXT BOSS AWAITS' : 'NEXT / ' + nx.sub);
     Sfx.clunk(); Sfx.rumble(1); this.shake(2000, 0.004);
     this.time.delayedCall(1500, () => this.cameras.main.fadeOut(650, 0, 0, 0));
     this.time.delayedCall(2200, () => {
@@ -25493,7 +25493,7 @@ class HudScene extends Phaser.Scene {
     // arsenal round: a ribbon of 9 slots (the gun in hand and 4 either side) that slides as you swap
     this.ribPos = 0; this.ribPop = 0; this.lockedIds = [];
     this.slotIcons = WEAPONS.map(w => { const ic = this.add.image(0, 110, 'icon_' + w.gun).setDepth(3).setVisible(false); ic.baseS = Math.min(1.25, 27 / GUNS[w.gun].w); return ic.setScale(ic.baseS); });
-    this.slotKeys = WEAPONS.map((w, i) => new PixelLabel(this, 0, 85, 'hud_slot' + i, { text: SLOT_KEYS[i] || ' ', align: 'left', scale: 2, color: '#ffffff', shadow }).setDepth(3).setVisible(false));
+    this.slotKeys = WEAPONS.map((w, i) => new PixelLabel(this, 0, 85, 'hud_slot' + i, { text: /^[0-9]$/.test(SLOT_KEYS[i]) ? SLOT_KEYS[i] : ' ', align: 'left', scale: 2, color: '#ffffff', shadow }).setDepth(3).setVisible(false));
     this.lblWeapon = new PixelLabel(this, 26, 136, 'hud_wname', { maxChars: 19, align: 'left', scale: 2, color: '#ffb347', shadow }).setDepth(3);
     this.lblMines = new PixelLabel(this, 26, 156, 'hud_mines', { maxChars: 12, text: 'G MINES ' + TUNE.MINE.max, align: 'left', scale: 2, color: '#ff6a4a', shadow }).setDepth(3);
     this.lblSentry = new PixelLabel(this, 26, 176, 'hud_sentry', { maxChars: 16, text: 'T SENTRY READY', align: 'left', scale: 2, color: '#5cff7a', shadow }).setDepth(3); this.sentTxt = '';
@@ -25550,15 +25550,15 @@ class HudScene extends Phaser.Scene {
     this.call = new PixelLabel(this, 480, 176, 'hud_call', { maxChars: 16, scale: 5, rows: CALL_ROWS, shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
     this.ovG = this.add.graphics().setDepth(8);
     this.ovTitle = new PixelLabel(this, 480, 164, 'hud_ovt', { maxChars: 16, scale: 7, rows: WIN_ROWS, shadow, originY: 0.5 }).setDepth(9);
-    this.ovStat1 = new PixelLabel(this, 410, 198, 'hud_ovs1', { maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
-    this.ovStat2 = new PixelLabel(this, 410, 218, 'hud_ovs2', { maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
-    this.ovStat3 = new PixelLabel(this, 410, 238, 'hud_ovs3', { maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
-    this.ovStat4 = new PixelLabel(this, 410, 258, 'hud_ovs4', { maxChars: 52, scale: 2, color: '#ffb347', shadow }).setDepth(9);
-    this.ovStat5 = new PixelLabel(this, 410, 278, 'hud_ovs5', { maxChars: 52, scale: 2, color: '#c6ced8', shadow }).setDepth(9);
-    this.ovScore = new PixelLabel(this, 410, 306, 'hud_ovsc', { maxChars: 16, scale: 3, color: '#ffe14a', shadow }).setDepth(9);
-    this.ovBest = new PixelLabel(this, 410, 338, 'hud_ovbest', { maxChars: 16, scale: 2, color: '#5cff7a', shadow }).setDepth(9);
-    this.ovGrade = new PixelLabel(this, 170, 270, 'hud_ovgrade', { maxChars: 1, text: 'S', scale: 14, color: '#ffd040', shadow, originY: 0.5 }).setDepth(9);
-    this.ovGradeLbl = new PixelLabel(this, 170, 206, 'hud_ovgl', { text: 'GRADE', scale: 2, color: '#8f9bab', shadow, originY: 0.5 }).setDepth(9);
+    this.ovStat1 = new PixelLabel(this, 200, 198, 'hud_ovs1', { align: 'left', maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
+    this.ovStat2 = new PixelLabel(this, 200, 218, 'hud_ovs2', { align: 'left', maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
+    this.ovStat3 = new PixelLabel(this, 200, 238, 'hud_ovs3', { align: 'left', maxChars: 48, scale: 2, color: '#d8dee6', shadow }).setDepth(9);
+    this.ovStat4 = new PixelLabel(this, 200, 258, 'hud_ovs4', { align: 'left', maxChars: 52, scale: 2, color: '#ffb347', shadow }).setDepth(9);
+    this.ovStat5 = new PixelLabel(this, 200, 278, 'hud_ovs5', { align: 'left', maxChars: 52, scale: 2, color: '#c6ced8', shadow }).setDepth(9);
+    this.ovScore = new PixelLabel(this, 200, 306, 'hud_ovsc', { align: 'left', maxChars: 16, scale: 3, color: '#ffe14a', shadow }).setDepth(9);
+    this.ovBest = new PixelLabel(this, 200, 338, 'hud_ovbest', { align: 'left', maxChars: 16, scale: 2, color: '#5cff7a', shadow }).setDepth(9);
+    this.ovGrade = new PixelLabel(this, 102, 270, 'hud_ovgrade', { maxChars: 1, text: 'S', scale: 12, color: '#ffd040', shadow, originY: 0.5 }).setDepth(9);
+    this.ovGradeLbl = new PixelLabel(this, 102, 206, 'hud_ovgl', { text: 'GRADE', scale: 2, color: '#8f9bab', shadow, originY: 0.5 }).setDepth(9);
     this.ovPrompt = new PixelLabel(this, 480, 378, 'hud_ovp', { text: 'PRESS R OR ENTER TO RESTART', maxChars: 35, scale: 3, color: '#ffb347', shadow }).setDepth(9);
     this.ovSub = new PixelLabel(this, 480, 410, 'hud_ovsub', { text: 'ESC FOR TITLE SCREEN', scale: 2, color: '#7d8896', shadow }).setDepth(9);
     this.xhair = this.add.image(0, 0, 'xhair').setScale(2).setDepth(20).setVisible(false);
@@ -25573,7 +25573,7 @@ class HudScene extends Phaser.Scene {
     this.rArmLbl = new PixelLabel(this, 480, 66, 'hud_rarm', { maxChars: 26, scale: 2, color: '#ffe46a', shadow, originY: 0.5 }).setDepth(6.2).setVisible(false);   // its own label: callouts can't wipe it
     this.medSub = new PixelLabel(this, 480, 164, 'hud_medsub', { maxChars: 34, scale: 1, color: '#d8dee6', shadow, originY: 0.5 }).setDepth(6.1).setVisible(false);
     this.jamLbl = new PixelLabel(this, 26, 136, 'hud_jam', { maxChars: 10, text: 'JAMMED', align: 'left', scale: 2, color: '#60ff9a', shadow }).setDepth(3.5).setVisible(false);
-    this.ovMedals = new PixelLabel(this, 410, 356, 'hud_ovmed', { maxChars: 62, scale: 2, color: '#ffd040', shadow }).setDepth(9);
+    this.ovMedals = new PixelLabel(this, 200, 356, 'hud_ovmed', { align: 'left', maxChars: 62, scale: 2, color: '#ffd040', shadow }).setDepth(9);
     // slagforge round: perk draft between waves
     this.perkG = this.add.graphics().setDepth(10.5); this.perkOn = false; this.perkSel = 1; this.perkIds = []; this.perkArm = -1;
     this.perkTitle = new PixelLabel(this, 480, 168, 'hud_pkt', { text: 'PICK A PERK', scale: 5, rows: CALL_ROWS, shadow, originY: 0.5 }).setDepth(10.6);
@@ -25597,7 +25597,7 @@ class HudScene extends Phaser.Scene {
     on('combo', this.onCombo); on('hitmark', this.onHitmark); on('flash', this.onFlash);
     on('wave', this.onWave); on('mines', this.onMines); on('minibar', this.onMinibar); on('splat', this.onSplat); on('rankup', this.onRankUp); on('boss', this.onBoss);
     on('dmgdir', this.onDmgDir); on('wavecard', this.onWaveCard); on('pause', this.onPause);
-    on('binds', () => { this.slotKeys.forEach((o, i) => o.setText(SLOT_KEYS[i] || ' ')); this.hint1.setText(PAD.active ? HINT_PAD1 : HINT1); this.hint2.setText(PAD.active ? HINT_PAD2 : HINT2); });
+    on('binds', () => { this.slotKeys.forEach((o, i) => o.setText(/^[0-9]$/.test(SLOT_KEYS[i]) ? SLOT_KEYS[i] : ' ')); this.hint1.setText(PAD.active ? HINT_PAD1 : HINT1); this.hint2.setText(PAD.active ? HINT_PAD2 : HINT2); });
     on('medal', m => this.medQ.push(m)); on('jam', t => { this.jamT = t; });
     on('locked', ids => { this.lockedIds = ids.slice(); });
     on('perks', this.onPerks); on('perkdone', () => this.setPerkUi(false)); on('perklist', ids => this.lblPerks.setText(ids.length ? 'PERKS ' + ids.length : ''));
@@ -25864,7 +25864,7 @@ class HudScene extends Phaser.Scene {
     else if (!(this.hmKill && this.hmT > 0)) { this.hmKill = false; this.hmT = 0.14; }
     if (head) this.hmHead = true;
   }
-  onFlash(a) { this.flashA = Math.max(this.flashA, a * (OPTS.flash ? 1 : 0.25)); }
+  onFlash(a) { this.flashA = Math.max(this.flashA, a * (OPTS.flash ? 0.65 : 0.2)); }
   onWave(n, total) { this.lblWave.setText(n === 'LAB' ? n : total ? 'WAVE ' + n + '/' + total : 'OT WAVE ' + n); }
   onMines(n) { this.lblMines.setText('G MINES ' + n); }
   onMinibar(name) { this.bossName.setText(name); this.bossDisp = 1; }
@@ -25941,10 +25941,10 @@ class HudScene extends Phaser.Scene {
     this.ovStat5.setText(`BIGGEST HIT ${n(d.big || 0, row(4))}   ${d.killer ? 'KILLED BY ' + d.killer : d.diff + ' MODE'}`).setStyle({ color: d.killer ? '#ff8a7a' : '#c6ced8' }).setAlpha(on(4));
     this.ovScore.setText('SCORE ' + n(d.score, ease((t - 0.7) / 0.9))).setAlpha(t > 0.7 ? 1 : 0);
     this.ovMedals.setText(d.medals && d.medals.length ? 'MEDALS  ' + d.medals.slice(0, 3).join('  ') + (d.medals.length > 3 ? '  +' + (d.medals.length - 3) : '') : '').setAlpha(t > 1.9 ? 1 : 0);
-    this.ovBest.setText(d.newBest ? 'NEW BEST!' : 'BEST ' + d.best).setAlpha(t > 1.6 ? (d.newBest ? (Math.floor(t * 4) % 2 ? 1 : 0.45) : 0.8) : 0);
+    this.ovBest.setText(d.newBest ? 'NEW BEST!' : d.best > 0 ? 'BEST ' + d.best : '').setAlpha(t > 1.6 ? (d.newBest ? (Math.floor(t * 4) % 2 ? 1 : 0.45) : 0.8) : 0);
     if (t > 0.1 && t < 1.6 && (this.ovTick -= dt) <= 0) { this.ovTick = 0.06; Sfx.tink(0.35); }
     if (t >= 1.7 && !this.ovGradeShown) { this.ovGradeShown = true; this.ovGrade.setVisible(true); this.gradePop = 0.4; Sfx.rankUp(); this.onFlash(0.3); this.panelShake = 0.3; }
-    if (this.ovGradeShown) { this.gradePop = Math.max(0, this.gradePop - dt); this.ovGrade.setScale(14 + this.gradePop * 25); }
+    if (this.ovGradeShown) { this.gradePop = Math.max(0, this.gradePop - dt); this.ovGrade.setScale(12 + this.gradePop * 10); }
   }
   setOverlay(on) {
     this.overOn = on;
@@ -25952,7 +25952,7 @@ class HudScene extends Phaser.Scene {
     if (on) {
       g.fillStyle(0x000000, 0.7); g.fillRect(0, 126, VIEW_W, 312);
       g.fillStyle(0xff8a1f, 1); g.fillRect(0, 126, VIEW_W, 2); g.fillRect(0, 436, VIEW_W, 2);
-      g.fillStyle(0x06070a, 0.9); g.fillRect(760, 194, 124, 140); g.lineStyle(2, 0x3a424d, 1); g.strokeRect(761, 195, 122, 138);
+      g.fillStyle(0x06070a, 0.9); g.fillRect(40, 194, 124, 140); g.lineStyle(2, 0x3a424d, 1); g.strokeRect(41, 195, 122, 138);
     }
     [this.ovTitle, this.ovStat1, this.ovStat2, this.ovStat3, this.ovStat4, this.ovStat5, this.ovScore, this.ovBest, this.ovGradeLbl, this.ovPrompt, this.ovSub, this.ovMedals].forEach(o => o.setVisible(on));
     this.ovGrade.setVisible(false);
@@ -26039,6 +26039,7 @@ class HudScene extends Phaser.Scene {
       const cam = gsr.cameras.main;
       this.xhair.setVisible(true).setPosition(Math.round((gsr.aimPt.x - cam.worldView.x) * cam.zoom), Math.round((gsr.aimPt.y - cam.worldView.y) * cam.zoom));
     } else this.xhair.setVisible(this.aimMode === 'mouse').setPosition(Math.round(p.x), Math.round(p.y));
+    if (this.overOn) this.xhair.setVisible(false);
     // medal toasts: a gold banner slides in under the weapon bar, one at a time
     const mg = this.medG; mg.clear();
     if (this.overOn) this.medQ = [];
@@ -26277,8 +26278,8 @@ class HudScene extends Phaser.Scene {
     if (this.polGradeT < 1) {
       this.polGradeT = Math.min(1, this.polGradeT + dt / 0.55);
       const e = 1 - Math.pow(1 - this.polGradeT, 3), a = 1 - this.polGradeT, col = { S: 0xffd040, A: 0x5cff7a, B: 0x5cc8ff, C: 0xc6ced8, D: 0xff6a4a }[this.ovData && this.ovData.grade] || 0xffd040;
-      tg.lineStyle(3, col, a); tg.strokeCircle(170, 270, 24 + 84 * e); tg.lineStyle(1, 0xffffff, a * 0.8); tg.strokeCircle(170, 270, 12 + 60 * e);
-      tg.fillStyle(col, a); for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.26, r = 30 + 78 * e; tg.fillRect(Math.round(170 + Math.cos(an) * r) - 2, Math.round(270 + Math.sin(an) * r) - 2, 4, 4); }
+      tg.lineStyle(3, col, a); tg.strokeCircle(102, 270, 24 + 40 * e); tg.lineStyle(1, 0xffffff, a * 0.8); tg.strokeCircle(102, 270, 12 + 30 * e);
+      tg.fillStyle(col, a); for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.26, r = 30 + 40 * e; tg.fillRect(Math.round(102 + Math.cos(an) * r) - 2, Math.round(270 + Math.sin(an) * r) - 2, 4, 4); }
     }
   }
 }

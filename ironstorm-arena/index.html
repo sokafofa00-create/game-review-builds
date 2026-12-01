@@ -8381,7 +8381,7 @@ class TitleScene extends Phaser.Scene {
     this.mutDesc = new PixelLabel(this, 480, 482, 'title_mutd', { maxChars: 44, scale: 2, color: '#c8a0ff', shadow: sh, originY: 0.5 }).setDepth(21);
     this.optLbls = OPTION_ITEMS.map(({ id }, i) => new PixelLabel(this, 480, 124 + i * 34, 'title_op_' + id, { maxChars: 28, scale: 3, color: '#c6ced8', shadow: sh, originY: 0.5 }).setDepth(21));
     this.keyRows = [...BIND_ROWS, ...PAD_ROWS.map(([id, label]) => ['pad.' + id, 'PAD ' + label]), ['reset', 'RESET ALL TO DEFAULTS'], ['back', 'BACK']];
-    this.keyLbls = Array.from({ length: 12 }, (_, j) => new PixelLabel(this, 480, 106 + j * 29, 'title_key' + j, { maxChars: 44, scale: 2.5, color: '#8f9bab', shadow: sh, originY: 0.5 }).setDepth(21));
+    this.keyLbls = Array.from({ length: 12 }, (_, j) => new PixelLabel(this, 200, 106 + j * 29, 'title_key' + j, { align: 'left', maxChars: 44, scale: 2.5, color: '#8f9bab', shadow: sh, originY: 0.5 }).setDepth(21));
     this.keyNote = new PixelLabel(this, 480, 470, 'title_keyn', { maxChars: 64, scale: 1.75, color: '#ffb347', shadow: sh, originY: 0.5 }).setDepth(21);
     this.campaignCards = CAMPAIGN_ACTS.map((act, i) => {
       const x = 136 + i * 172, text = (y, key, opts) => new PixelLabel(this, x, y, 'title_route_' + key + i, opts).setDepth(21);
@@ -8460,7 +8460,7 @@ class TitleScene extends Phaser.Scene {
         const i = top + j, [name, label] = this.keyRows[i], sel = i === this.subSel;
         const keys = BINDS[name] ? BINDS[name].map(keyLabel).join(' / ') : name.startsWith('pad.') ? padLabel(name.slice(4)) : '';
         const text = this.capture === name ? label.padEnd(24) + '...' : keys ? label.padEnd(24) + keys : label;
-        o.setText(sel ? '> ' + text : text).setStyle({ color: this.capture === name ? '#76e8ff' : sel ? '#ffe46a' : '#8f9bab' });
+        o.setText((sel ? '> ' : '  ') + text).setStyle({ color: this.capture === name ? '#76e8ff' : sel ? '#ffe46a' : '#8f9bab' });
       });
     } else if (this.sub === 'options') {
       OPTION_ITEMS.forEach(({ id, label }, i) => this.optLbls[i].setText(i === this.subSel ? '< ' + label() + ' >' : label())

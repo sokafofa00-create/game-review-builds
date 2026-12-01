@@ -1272,7 +1272,7 @@ const MUTATORS = [
   { id: 'lowg', name: 'MOON BOOTS', d: 'LOW GRAVITY EVERY WAVE.' },
   { id: 'dark', name: 'LIGHTS OUT', d: 'EVERY WAVE IN THE DARK.' },
   { id: 'vamp', name: 'VAMPIRE', d: 'EVERY KILL HEALS 4. NO MEDKITS.' },
-  { id: 'boom', name: 'DEMOLITION', d: 'EVERY KILL BLOWS UP. STAND BACK.' },
+  { id: 'boom', name: 'BLAST CHAIN', d: 'EVERY KILL BLOWS UP. STAND BACK.' },
   { id: 'ember', name: 'SCORCHED FLOOR', d: 'EVERY KILL LEAVES FIRE ON THE FLOOR.' },
 ];
 const dailyArena = (day = dayKey()) => Math.floor(seeded(day)() * ARENAS.length);   // the DAILY's arena: the same for everyone that day
@@ -6417,7 +6417,7 @@ const SPAWNS = {                                  // [col, row] of the empty cel
 const CAMPAIGN = [
   { name: 'LOCKDOWN', brief: 'CLEAR THE PATROL WITH THE NAILGUN',
     breakMs: 3200, spawnGap: 1100, damageScale: 0.8, recovery: 75, squads: [
-    { foes: [['grunt', 21, 24], ['grunt', 33, 24]] },
+    { foes: [['grunt', 36, 24]] },
     { name: 'HEAVY INBOUND', incoming: 'HEAVY', unlock: ['shotgun'], foes: [['heavy', 62, 24]] },
     { name: 'DRONES INBOUND', incoming: 'DRONES', foes: [['drone', 47, 11], ['drone', 80, 6]] },
     { name: 'FLOOR SECURITY', foes: [['enforcer', 47, 8], ['stalker', 54, 20]] },
@@ -8420,7 +8420,7 @@ class TitleScene extends Phaser.Scene {
     this.armImgs.forEach((o, i) => o.setVisible(ar).setTint(masteryStars(WEAPONS[i].id) >= 3 ? 0xffe080 : 0xffffff));
     if (this.armLife) { const h = Math.floor(LIFE.time / 3600), m = Math.floor(LIFE.time / 60) % 60; this.armLife.setVisible(ar).setText('LIFETIME  KILLS ' + LIFE.kills + '   RUNS ' + LIFE.runs + '   DEATHS ' + LIFE.deaths + '   TIME ' + (h ? h + 'H' : '') + m + 'M'); } this.armName.setVisible(ar); this.armDesc.setVisible(ar); this.armStat.setVisible(ar);
     this.armCount.setVisible(ar).setText('STARS ' + WEAPONS.reduce((n, w) => n + masteryStars(w.id), 0) + '/' + WEAPONS.length * 3 + '   GUNS ' + WEAPONS.length);
-    this.subHint.setVisible(!!name).setText(ky ? 'W/S CHOOSE   ENTER REBIND   ESC BACK' : cp ? 'A/D CHOOSE   ENTER SELECT   ESC BACK' : cx ? 'ARROWS BROWSE   Q/E OR WHEEL PAGE   ESC BACK' : ar ? 'ARROWS OR WHEEL BROWSE   ESC BACK' : op ? 'W/S CHOOSE   A/D CHANGE   ESC BACK' : 'ESC OR RIGHT CLICK BACK');
+    this.subHint.setVisible(!!name).setText(ky ? 'W/S SCROLL FOR MORE   ENTER REBIND   ESC BACK' : cp ? 'A/D CHOOSE   ENTER SELECT   ESC BACK' : cx ? 'ARROWS BROWSE   Q/E OR WHEEL PAGE   ESC BACK' : ar ? 'ARROWS OR WHEEL BROWSE   ESC BACK' : op ? 'W/S CHOOSE   A/D CHANGE   ESC BACK' : 'ESC OR RIGHT CLICK BACK');
     this.codexImgs.forEach(o => o.setVisible(cx)); this.codexName.setVisible(cx); this.codexDesc.setVisible(cx); this.codexCount.setVisible(cx).setText('MET ' + CODEX.filter(c => SEEN.has(c[0])).length + '/' + CODEX.length);
     this.medalRows.forEach(r => { r.name.setVisible(md); r.desc.setVisible(md); }); this.medalCount.setVisible(md);
     this.optLbls.forEach(o => o.setVisible(op)); this.mutDesc.setVisible(op);
@@ -9096,19 +9096,21 @@ class GameScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------- helpers ----
-  softLockWatch(dt) {                                                  // safety net: when the last 1-3 live foes cannot be reached, bring them to the player
-    if (this.state !== 'play' || this.lab || this.descending) { this.wdT = 0; return; }
-    if (this.wdKills !== this.stats.kills) { this.wdKills = this.stats.kills; this.wdT = 0; return; }
+  softLockWatch(dt) {                                                  // safety net: when the last 1-3 live foes cannot be reached, bring them to the player, and in the end remove them
+    if (this.state !== 'play' || this.lab || this.descending) { this.wdT = 0; this.wdStage = 0; return; }
+    if (this.wdKills !== this.stats.kills) { this.wdKills = this.stats.kills; this.wdT = 0; this.wdStage = 0; return; }
     let alive = 0; const list = [];
     for (const e of this.enemies.getChildren()) if (e.alive && !e.summoned) { alive++; list.push(e); }
-    if (alive < 1 || alive > 3 || list.some(e => e.def.boss)) { this.wdT = 0; return; }
-    if ((this.wdT = (this.wdT || 0) + dt) < 30) return;
-    this.wdT = 15;                                                     // retry in 15 s if it was not enough
+    if (alive < 1 || alive > 3 || list.some(e => e.def.boss)) { this.wdT = 0; this.wdStage = 0; return; }
+    if ((this.wdT = (this.wdT || 0) + dt) < 25) return;
+    this.wdT = 12; this.wdStage = (this.wdStage || 0) + 1;            // 25 s of nothing, then every 12 s
     const pb = this.player.body, px = pb.center.x, py = pb.bottom - 6;
     for (const e of list) {
-      if (e.def.anchored) continue;
-      for (const dx of [-220, 220, -140, 140, -300, 300, -80, 80]) {
-        if (!this.solidAt(px + dx, py) && !this.solidAt(px + dx, py - 14) && this.solidAt(px + dx, py + 12)) { e.body.reset(px + dx, py - 8); e.aggro = true; e.aggroT = 99; break; }
+      if (this.wdStage >= 3) { this.killEnemy(e, 0, -1, 'burn'); continue; }   // third try: it is stranded for good, take it out
+      let moved = false;
+      for (let dx = 80; dx <= 420 && !moved; dx += 20) for (const sg of [-1, 1]) {
+        const x = px + sg * dx;
+        if (!this.solidAt(x, py) && !this.solidAt(x, py - 14) && this.solidAt(x, py + 12)) { e.body.reset(x, py - 8); e.aggro = true; e.aggroT = 99; moved = true; break; }
       }
     }
   }
@@ -9452,16 +9454,8 @@ class GameScene extends Phaser.Scene {
     this.look.x += (lx - this.look.x) * k; this.look.y += (ly - this.look.y) * k;
 
     // weapons
-    if (this.jd.ONE && !this.perkOffer) this.setWeapon(0);
-    if (this.jd.TWO && !this.perkOffer) this.setWeapon(1);
-    if (this.jd.THREE && !this.perkOffer) this.setWeapon(2);
-    if (this.jd.FOUR) this.setWeapon(3);
-    if (this.jd.FIVE) this.setWeapon(4);
-    if (this.jd.SIX) this.setWeapon(5);
-    if (this.jd.SEVEN) this.setWeapon(6);
-    if (this.jd.EIGHT) this.setWeapon(7);
-    if (this.jd.NINE) this.setWeapon(8);
-    if (this.jd.ZERO) this.setWeapon(9);
+    const dig = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO'];
+    for (let n = 0; n < 10; n++) if (this.jd[dig[n]] && !(n < 3 && this.perkOffer)) this.setWeapon(this.campaign ? (this.weaponSlots[n] ?? -1) : n);   // campaign: 1-9 pick the nth gun in the ribbon, in order
     if (this.jd.MINUS) this.setWeapon(10);
     if (this.jd.PLUS) this.setWeapon(11);
     if (this.jd.BACKSPACE) this.setWeapon(12);
@@ -10368,7 +10362,7 @@ class GameScene extends Phaser.Scene {
     if (this.perks.vampire && this.state !== 'dead' && this.hp < TUNE.PLAYER_HP) { this.hp = Math.min(TUNE.PLAYER_HP, this.hp + 3); BUS.emit('hp', this.hp, 0); }
     if (this.perks.scav && Math.random() < 0.15) this.dropOrbs(e.body.center.x, e.body.center.y, 1);
     if (e.def.hp >= TUNE.SUPPLY.eliteHp && !e.summoned && !e.def.winDelay && Math.random() < TUNE.SUPPLY.eliteChance) this.dropCapsule(e.body.center.x, e.body.center.y);   // elites sometimes drop a power-up
-    if (this.mutator === 'boom' && src !== 'volatile' && !D.tiny && !e.summoned) { const bx = e.body.center.x, by = e.body.center.y; this.time.delayedCall(120, () => { if (this.state !== 'dead') this.explode(bx, by, TUNE.VOLATILE); }); }   // DEMOLITION
+    if (this.mutator === 'boom' && src !== 'volatile' && !D.tiny && !e.summoned) { const bx = e.body.center.x, by = e.body.center.y; this.time.delayedCall(120, () => { if (this.state !== 'dead') this.explode(bx, by, TUNE.VOLATILE); }); }   // BLAST CHAIN
     if (e.cinder && !e.summoned) { const cx0 = e.body.center.x, cy0 = e.body.bottom - 4; this.spawnFirePatch(cx0 - 12, cy0); this.spawnFirePatch(cx0 + 12, cy0); this.fxFire(cx0, cy0 - 6, 14); }   // CINDERBACK
     if (this.mutator === 'ember' && !D.tiny && !e.summoned) this.spawnFirePatch(e.body.center.x, e.body.bottom - 4);   // SCORCHED FLOOR
     if (this.perks.volatile && src !== 'volatile' && Math.random() < 0.25) { const vx = e.body.center.x, vy = e.body.center.y; this.time.delayedCall(90, () => { if (this.state !== 'dead') this.explode(vx, vy, TUNE.VOLATILE); }); }
@@ -25567,7 +25561,7 @@ class HudScene extends Phaser.Scene {
     // first-run coach: one prompt at a time, each clears itself when the player does the thing
     this.coachDone = (() => { try { return localStorage.getItem('meltfront.coach') === '1'; } catch (err) { return false; } })();
     this.coachStep = 0; this.coachSteps = [['A / D   MOVE', ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight']], ['SPACE   JUMP', ['Space', 'KeyW', 'ArrowUp']], ['CLICK   FIRE', ['@mouse']], ['SHIFT   DASH', ['ShiftLeft', 'ShiftRight']]];
-    this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffe08a', shadow, originY: 0.5 }).setDepth(10).setAlpha(0);
+    this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffffff', shadow, originY: 0.5 }).setDepth(10).setAlpha(0);
     const coachHit = code => { if (this.coachDone) return; const st = this.coachSteps[this.coachStep]; if (st && st[1].includes(code)) { this.coachStep++; this.coachT = 0; if (this.coachStep >= this.coachSteps.length) { this.coachDone = true; try { localStorage.setItem('meltfront.coach', '1'); } catch (err) { /* private mode */ } } } };
     window.addEventListener('keydown', e => coachHit(e.code)); window.addEventListener('mousedown', () => coachHit('@mouse'));
     this.mkLbl = new PixelLabel(this, 480, 216, 'hud_mk', { maxChars: 12, scale: 3, color: '#ffe14a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
@@ -26055,7 +26049,9 @@ class HudScene extends Phaser.Scene {
     const playing = !!(gsr && gsr.sys.isActive() && gsr.state === 'play' && gsr.campaign);
     if (!this.coachDone && playing && !this.overOn && !this.pauseOn) {
       this.coachRun = (this.coachRun || 0) + dt; const st = this.coachSteps[this.coachStep];
-      if (st && this.coachRun < 20) { if (this.coachLbl._text !== st[0]) this.coachLbl.setText(st[0]); this.coachLbl.setAlpha(this.coachRun < 1.5 ? 0 : 0.7 + 0.3 * Math.sin(this.coachRun * 5)); }
+      if (this.coachStepAt === undefined || this.coachStepOf !== this.coachStep) { this.coachStepOf = this.coachStep; this.coachStepAt = this.coachRun; }
+      if (st && this.coachRun - this.coachStepAt > 7) { this.coachStep++; this.coachT = 0; }   // a prompt that is ignored fades into the next one
+      if (st && this.coachStep < this.coachSteps.length && this.coachRun < 40) { const cs = this.coachSteps[this.coachStep]; if (this.coachLbl._text !== cs[0]) this.coachLbl.setText(cs[0]); this.coachLbl.setAlpha(this.coachRun < 1.5 ? 0 : 1); }
       else { this.coachDone = true; this.coachLbl.setAlpha(0); }
     } else this.coachLbl.setAlpha(0);
     const p = this.input.activePointer;
@@ -26179,6 +26175,7 @@ class HudScene extends Phaser.Scene {
         g.lineStyle(2, sel ? 0xff8a1f : 0x2a2f37, fade); g.strokeRect(x + 1, y + 1, 30, 44);
         ic.setTint(masteryStars(WEAPONS[i].id) >= 3 ? 0xffe080 : 0xffffff);   // mastered guns show gold
         ic.setVisible(true).setPosition(x + 16, y + 28).setAlpha((lock ? 0.15 : sel ? 1 : 0.45) * fade).setScale(ic.baseS * (sel ? 1 + 0.35 * this.ribPop : 1));
+        { const camp = !!this.scene.get('Game').campaign, t = camp ? (k < 9 ? String(k + 1) : ' ') : /^[0-9]$/.test(SLOT_KEYS[i]) ? SLOT_KEYS[i] : ' '; if (kl._text !== t) kl.setText(t); }   // campaign: the first nine guns are numbered 1-9 in order, and those keys pick them
         kl.setVisible(true).setPosition(x + 3, y + 3).setAlpha(fade * (sel ? 1 : 0.7));
       }
     }

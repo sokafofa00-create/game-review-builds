@@ -6275,14 +6275,14 @@ function genPropTextures(scene) {
 
 // ---- gibs -----------------------------------------------------------------------
 const GIBDEF = {
-  g_flesh1: [7, 6, c => { R(c, '#7a3b30', 1, 1, 5, 4); R(c, '#a3584a', 2, 1, 2, 1); R(c, '#4e211b', 1, 4, 5, 1); R(c, '#b01818', 4, 2, 1, 1); }],
-  g_flesh2: [6, 7, c => { R(c, '#7a3b30', 1, 1, 4, 5); R(c, '#a3584a', 1, 1, 2, 2); R(c, '#4e211b', 3, 4, 2, 2); R(c, '#b01818', 2, 3, 1, 1); }],
-  g_flesh3: [9, 5, c => { R(c, '#7a3b30', 1, 1, 5, 3); R(c, '#a3584a', 2, 1, 3, 1); R(c, '#ddd3b0', 6, 2, 2, 1); R(c, '#ddd3b0', 7, 1, 1, 3); R(c, '#4e211b', 1, 3, 5, 1); }],
-  g_chunk: [5, 5, c => { R(c, '#8e1c1c', 1, 1, 3, 3); R(c, '#c03030', 1, 1, 1, 1); }],
-  g_bone: [8, 4, c => { R(c, '#ddd3b0', 2, 1, 4, 2); R(c, '#ddd3b0', 1, 1, 1, 1); R(c, '#ddd3b0', 6, 2, 1, 1); R(c, '#a89f80', 2, 2, 4, 1); }],
-  g_rib: [7, 6, c => { R(c, '#ddd3b0', 1, 1, 1, 4); R(c, '#ddd3b0', 2, 1, 4, 1); R(c, '#ddd3b0', 3, 3, 3, 1); R(c, '#7a3b30', 2, 2, 3, 1); R(c, '#7a3b30', 2, 4, 2, 1); }],
-  g_jaw: [8, 6, c => { R(c, '#58616c', 1, 1, 6, 2); R(c, '#8b95a1', 1, 1, 6, 1); R(c, '#3e241f', 2, 3, 5, 2); R(c, '#ddd3b0', 2, 3, 1, 1); R(c, '#ddd3b0', 4, 3, 1, 1); R(c, '#ddd3b0', 6, 3, 1, 1); }],
-  g_eye: [6, 6, c => { R(c, '#e8e2d8', 1, 2, 4, 2); R(c, '#e8e2d8', 2, 1, 2, 4); R(c, '#ff2a1a', 3, 2, 1, 2); R(c, '#9a1414', 1, 4, 1, 1); }],
+  g_flesh1: [7, 6, c => { R(c, '#4a5a66', 1, 1, 5, 4); R(c, '#7d909e', 2, 1, 2, 1); R(c, '#2a3640', 1, 4, 5, 1); R(c, '#2fd0c4', 4, 2, 1, 1); }],
+  g_flesh2: [6, 7, c => { R(c, '#4a5a66', 1, 1, 4, 5); R(c, '#7d909e', 1, 1, 2, 2); R(c, '#2a3640', 3, 4, 2, 2); R(c, '#2fd0c4', 2, 3, 1, 1); }],
+  g_flesh3: [9, 5, c => { R(c, '#4a5a66', 1, 1, 5, 3); R(c, '#7d909e', 2, 1, 3, 1); R(c, '#9aa6b2', 6, 2, 2, 1); R(c, '#9aa6b2', 7, 1, 1, 3); R(c, '#2a3640', 1, 3, 5, 1); }],
+  g_chunk: [5, 5, c => { R(c, '#1f7f86', 1, 1, 3, 3); R(c, '#5ff0e0', 1, 1, 1, 1); }],
+  g_bone: [8, 4, c => { R(c, '#9aa6b2', 2, 1, 4, 2); R(c, '#9aa6b2', 1, 1, 1, 1); R(c, '#9aa6b2', 6, 2, 1, 1); R(c, '#6b7782', 2, 2, 4, 1); }],
+  g_rib: [7, 6, c => { R(c, '#9aa6b2', 1, 1, 1, 4); R(c, '#9aa6b2', 2, 1, 4, 1); R(c, '#9aa6b2', 3, 3, 3, 1); R(c, '#4a5a66', 2, 2, 3, 1); R(c, '#4a5a66', 2, 4, 2, 1); }],
+  g_jaw: [8, 6, c => { R(c, '#58616c', 1, 1, 6, 2); R(c, '#8b95a1', 1, 1, 6, 1); R(c, '#2a3640', 2, 3, 5, 2); R(c, '#9aa6b2', 2, 3, 1, 1); R(c, '#9aa6b2', 4, 3, 1, 1); R(c, '#9aa6b2', 6, 3, 1, 1); }],
+  g_eye: [6, 6, c => { R(c, '#cfd8e0', 1, 2, 4, 2); R(c, '#cfd8e0', 2, 1, 2, 4); R(c, '#2fd0c4', 3, 2, 1, 2); R(c, '#1f7f86', 1, 4, 1, 1); }],
   g_plate: [7, 5, c => { R(c, '#58616c', 1, 1, 5, 3); R(c, '#8b95a1', 1, 1, 5, 1); R(c, '#353b44', 2, 3, 1, 1); }],
   g_plateL: [9, 6, c => { R(c, '#58616c', 1, 1, 7, 4); R(c, '#8b95a1', 1, 1, 7, 1); R(c, '#353b44', 1, 4, 7, 1); R(c, '#2a2e35', 3, 2, 1, 1); R(c, '#2a2e35', 6, 2, 1, 1); }],
   g_wire: [8, 4, c => { R(c, '#3a3f47', 1, 1, 2, 1); R(c, '#3a3f47', 3, 2, 2, 1); R(c, '#3a3f47', 5, 1, 2, 1); R(c, '#ff7a1a', 6, 1, 1, 1); }],
@@ -8320,7 +8320,7 @@ class TitleScene extends Phaser.Scene {
     this.menuSel = 0; this.sub = null; this.subSel = 0;
     this.menuG = this.add.graphics().setDepth(5);
     // play modes on the left, the extras on the right; W/S walks down the left column, then the right
-    this.menuItems = ['CAMPAIGN', 'OVERTIME', 'DAILY', 'BOSS RUSH', 'CODEX', 'ARMORY', 'MEDALS', 'OPTIONS', 'LAB'].map((t, i) =>
+    this.menuItems = ['PLAY', 'OVERTIME', 'DAILY', 'BOSS RUSH', 'CODEX', 'ARMORY', 'MEDALS', 'OPTIONS', 'LAB'].map((t, i) =>
       new PixelLabel(this, i < 4 ? 300 : 660, 420 + (i < 4 ? i : i - 4) * 22, 'title_m' + i, { text: t, scale: 2, color: '#8f9bab', shadow: sh, originY: 0.5 }).setDepth(6));
     const tag = (row, key, text, color) => new PixelLabel(this, row.x + row.displayWidth / 2 + 28, row.y, key, { text, align: 'left', scale: 1.5, color, shadow: sh, originY: 0.5 }).setDepth(6);
     let dly = loadRec(RUN_MODES.daily.record);
@@ -25506,6 +25506,12 @@ class HudScene extends Phaser.Scene {
     this.hmG = this.add.graphics().setDepth(21);
     this.hint1 = new PixelLabel(this, 480, 500, 'hud_hint1', { maxChars: 80, text: HINT1, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
     this.hint2 = new PixelLabel(this, 480, 518, 'hud_hint2', { maxChars: 80, text: HINT2, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
+    // first-run coach: one prompt at a time, each clears itself when the player does the thing
+    this.coachDone = (() => { try { return localStorage.getItem('ironstorm.coach') === '1'; } catch (err) { return false; } })();
+    this.coachStep = 0; this.coachSteps = [['A / D   MOVE', ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight']], ['SPACE   JUMP', ['Space', 'KeyW', 'ArrowUp']], ['CLICK   FIRE', ['@mouse']], ['SHIFT   DASH', ['ShiftLeft', 'ShiftRight']]];
+    this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffe08a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
+    const coachHit = code => { if (this.coachDone) return; const st = this.coachSteps[this.coachStep]; if (st && st[1].includes(code)) { this.coachStep++; this.coachT = 0; if (this.coachStep >= this.coachSteps.length) { this.coachDone = true; try { localStorage.setItem('ironstorm.coach', '1'); } catch (err) { /* private mode */ } } } };
+    window.addEventListener('keydown', e => coachHit(e.code)); window.addEventListener('mousedown', () => coachHit('@mouse'));
     this.mkLbl = new PixelLabel(this, 480, 216, 'hud_mk', { maxChars: 12, scale: 3, color: '#ffe14a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
     this.call = new PixelLabel(this, 480, 176, 'hud_call', { maxChars: 16, scale: 5, rows: CALL_ROWS, shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
     this.ovG = this.add.graphics().setDepth(8);
@@ -25988,6 +25994,12 @@ class HudScene extends Phaser.Scene {
     }
     const age = (time - this.t0) / 1000, ha = age < 10 ? 0.9 : Math.max(0, 0.9 - (age - 10) * 0.3);   // gone after 13 s: the strip sits right over the floor you fight on
     this.hint1.setAlpha(ha); this.hint2.setAlpha(ha);
+    const playing = !!(gsr && gsr.sys.isActive() && gsr.state === 'play' && gsr.campaign);
+    if (!this.coachDone && playing && !this.overOn && !this.pauseOn) {
+      this.coachRun = (this.coachRun || 0) + dt; const st = this.coachSteps[this.coachStep];
+      if (st && this.coachRun < 75) { if (this.coachLbl._text !== st[0]) this.coachLbl.setText(st[0]); this.coachLbl.setAlpha(this.coachRun < 1.5 ? 0 : 0.7 + 0.3 * Math.sin(this.coachRun * 5)); }
+      else { this.coachDone = true; this.coachLbl.setAlpha(0); }
+    } else this.coachLbl.setAlpha(0);
     const p = this.input.activePointer;
     if (this.aimMode === 'pad' && gsr && gsr.sys.isActive() && gsr.aimPt) {   // pad aim: crosshair rides 70 px out along the aim
       const cam = gsr.cameras.main;

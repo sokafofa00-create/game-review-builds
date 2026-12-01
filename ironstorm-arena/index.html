@@ -1224,6 +1224,7 @@ const TUNE = {
   HEATRAY:   { cooldown: 50, range: 210, dmg0: 1.2, dmg1: 6, ramp: 1.8, heat: 3.2, cool: 1.5, vent: 1.6, burn: 1.5 },
   BARRAGE:   { cooldown: 2400, speed: 300, lift: 70, delay: 0.7, shells: 6, gap: 0.28, step: 32, tell: 0.55,
                blast: { radius: 34, maxDamage: 48, minDamage: 14, selfDamage: 10, push: 300, maxRise: 400, tileDamage: 50 } },
+  SLUG:      { cooldown: 850, speed: 560, damage: 46, life: 0.9, knock: 170, burn: 3 },
   HYDRO:     { cooldown: 55, range: 140, cone: 8, dmg: 1, push: 340, soak: 5, zap: 1.5, chill: 1.8, pud: 0.3 },
   CINDER:    { speed: 150, hop: 260, trail: 1.6, owned: 1.5, ownSpeed: 260, ownDmg: 40 },
   GATLING:   { speed: 35, keep: [140, 260], spin: 0.9, burst: 2.2, rate: 0.07, dmg: 5, turn: 1.2, cool: 1.5, front: 0.6, hot: 1.5 },
@@ -1635,6 +1636,7 @@ const WEAPONS = [
   Object.assign({ id: 'heatray', name: 'HEAT RAY', gun: 'heatray' }, TUNE.HEATRAY),
   Object.assign({ id: 'barrage', name: 'BARRAGE BEACON', gun: 'barrage' }, TUNE.BARRAGE),
   Object.assign({ id: 'hydro', name: 'HYDRO CANNON', gun: 'hydro' }, TUNE.HYDRO),
+  Object.assign({ id: 'slug', name: 'SLAG SLUGGER', gun: 'slugger' }, TUNE.SLUG),
 ];
 // one line per gun for the weapon wheel
 const BLURBS = {
@@ -1667,7 +1669,7 @@ const BLURBS = {
   phase: 'BOLTS THAT PASS THROUGH WALLS.', balllight: 'A DRIFTING ORB THAT ARCS TO 3 FOES.',
   cyclone: 'A TORNADO THAT SPINS FOES, THEN FLINGS.', caltrop: 'FLOOR SPIKES. FOES LIMP AND BLEED.',
   spear: 'SKEWER, REEL IN, BOOT. PINS THE DEAD.', heatray: 'HOLD ON A FOE: IT BURNS HOTTER. VENTS.',
-  barrage: 'A BEACON. SHELLS WALK OUT FROM IT.', hydro: 'SHOVES, DOUSES, SOAKS. ZAP THE WET.',
+  barrage: 'A BEACON. SHELLS WALK OUT FROM IT.', hydro: 'SHOVES, DOUSES, SOAKS. ZAP THE WET.', slug: 'MOLTEN SLUG. IGNITES FOES, LEAVES FIRE.',
 };
 // Keyboard bindings (#109). The scene reads keys by name (this.keys.W, this.jd.SPACE), and each name sits on one or two
 // physical keys by KeyboardEvent.code, so WASD, the number row and the punctuation weapon keys stay where they are on
@@ -5486,6 +5488,13 @@ const GUNS = {
     for (const x of [11, 17]) { R(ctx, '#8a6a20', x, 2, 2, 10); R(ctx, '#e0b850', x, 2, 1, 10); }                      // brass bands
     R(ctx, '#3a3f47', 22, 1, 3, 12); R(ctx, '#6a7380', 22, 1, 3, 1); R(ctx, '#0a0b0d', 23, 4, 2, 6);                    // flared muzzle
     R(ctx, '#ff8a20', 14, 2, 1, 1); R(ctx, '#ffe080', 14, 1, 1, 1);                                                      // a spark at the touchhole
+  } },
+  slugger: { w: 26, h: 13, py: 6, muzzle: 24, draw(ctx, arm) {                 // slag slugger: a fat furnace-orange barrel with a glowing breech
+    if (arm) drawArm(ctx, 6);
+    R(ctx, '#3a2a22', 4, 6, 7, 4); R(ctx, '#5a4030', 4, 6, 7, 1); R(ctx, '#2a1a14', 6, 10, 3, 3);                       // grip
+    R(ctx, '#2a2e35', 9, 3, 12, 7); R(ctx, '#4b535e', 9, 3, 12, 1); R(ctx, '#15171a', 9, 9, 12, 1);                      // body
+    R(ctx, '#c85a14', 12, 4, 6, 4); R(ctx, '#ff8a1f', 12, 4, 6, 1); R(ctx, '#ffe080', 14, 5, 2, 2);                      // glowing slag chamber
+    R(ctx, '#3a3f47', 21, 2, 4, 9); R(ctx, '#6a7380', 21, 2, 4, 1); R(ctx, '#ff6a1a', 24, 4, 1, 5); R(ctx, '#0a0b0d', 23, 5, 1, 3);   // fat muzzle
   } },
   quake: { w: 25, h: 14, py: 6, muzzle: 22, draw(ctx, arm) {                   // seismic launcher: a hazard-striped thumper with a piston ram
     if (arm) drawArm(ctx, 6);
@@ -9816,6 +9825,7 @@ class GameScene extends Phaser.Scene {
     this.fxSparks(x, y, b.kind === 'nail' ? 4 : 3, nAng, 1.7, [40, 170]);
     this.fxDust(x, y, 1);
     this.paintHole(x + ca * 1.5, y + sa * 1.5);
+    if (b.kind === 'slug') { this.spawnFirePatch(x - ca * 3, y - 4); this.fxFire(x, y, 8); }
     if (b.kind === 'ember' && Math.random() < TUNE.DRAGON.patch) this.spawnFirePatch(x, y - 4);   // embers light the floor
     this.damageTile(Math.floor((x + ca * 1.5) / TS), Math.floor((y + sa * 1.5) / TS), b.kind === 'pellet' ? 4 : b.kind === 'parry' ? 40 : b.kind === 'rivet' ? 3 : 5);
     if (b.kind === 'nail') {
@@ -9867,6 +9877,7 @@ class GameScene extends Phaser.Scene {
     }
     if (e.kind === 'drone' || e.kind === 'mender') this.fxSparks(bx, by, 4, ang + Math.PI, 1.8);
     this.damageEnemy(e, b.dmg * (hs ? TUNE.HEADSHOT : 1), Math.cos(ang), Math.sin(ang), b.kind, hs);
+    if (b.kind === 'slug') { this.fxFire(bx, by, 10); if (Math.random() < 0.6) this.spawnFirePatch(e.body.center.x, e.body.bottom - 4); }
   }
   onRocketHit(r, e) {
     if (!r.active || !e.alive) return;
@@ -10008,6 +10019,7 @@ class GameScene extends Phaser.Scene {
     }
     if (e.kind === 'foreman' && e.phase === 3) dmg *= TUNE.FOREMAN.core;
     if (src === 'ember') this.ignite(e, TUNE.DRAGON.burn);
+    if (src === 'slug') this.ignite(e, TUNE.SLUG.burn);
     if (src === 'tetherdart') this.tetherTag(e);
     if (e.kind === 'gatling' && e.ai !== 'hot' && dx && Math.sign(dx) === -e.dir && !['burn', 'gas', 'rocket', 'crush'].includes(src)) dmg *= TUNE.GATLING.front;
     if (e.kind === 'gatling' && e.ai === 'hot') dmg *= TUNE.GATLING.hot;
@@ -13297,6 +13309,14 @@ Object.assign(GameScene.prototype, {
       this.fireBallLight(now, ox, oy, a, mx, my);
     } else if (W.id === 'cyclone') {
       this.fireCyclone(now, ox, oy, a, mx, my);
+    } else if (W.id === 'slug') {
+      this.stats.shots++;
+      this.spawnBullet('slug', ox, oy, a + rand(-1, 1) * 1.2 * DEG, W.speed, W.damage, W.life);
+      this.recoil = 5; Sfx.shotgun();
+      pb.velocity.x -= ca * W.knock;
+      if (!pb.blocked.down) pb.velocity.y -= sa * W.knock * 0.6;
+      this.muzzle(mx, my, a, 1.4, 70); this.fxFire(mx, my, 6); this.fxSparks(mx, my, 6, a, 0.7, [80, 240]); this.fxSmoke(mx, my, 3);
+      this.shake(80, 0.005); this.addKick(-ca * 4, -sa * 4);
     } else if (W.id === 'caltrop') {
       this.fireCaltrops(now, ox, oy, a, mx, my);
     } else if (W.id === 'spear') {
@@ -13330,12 +13350,12 @@ Object.assign(GameScene.prototype, {
   },
   spawnBullet(kind, x, y, ang, speed, dmg, life) {
     const b = this.bullets.getFirstDead(false); if (!b) return;
-    b.setTexture(kind === 'nail' || kind === 'tetherdart' ? 'nail' : kind === 'pellet' || kind === 'ember' ? 'pellet' : kind === 'rivet' ? 'rivet' : kind === 'shard' ? 'shard' : 'parry');
-    b.enableBody(true, x, y, true, true);
+    b.setTexture(kind === 'nail' || kind === 'tetherdart' ? 'nail' : kind === 'pellet' || kind === 'ember' || kind === 'slug' ? 'pellet' : kind === 'rivet' ? 'rivet' : kind === 'shard' ? 'shard' : 'parry');
+    b.enableBody(true, x, y, true, true); b.setScale(kind === 'slug' ? 2 : 1);
     b.body.setSize(4, 4, true); b.body.setAllowGravity(false);
     b.setRotation(ang); b.setVelocity(Math.cos(ang) * speed, Math.sin(ang) * speed);
     Object.assign(b, { kind, dmg, life, ang, px: x, py: y, bounces: 0, free: false });   // free: not fired by the player, so its hits don't count toward accuracy
-    if (kind === 'ember') b.setTint(0xff9a30); else if (kind === 'tetherdart') b.setTint(0x80ffe0); else b.clearTint();
+    if (kind === 'ember') b.setTint(0xff9a30); else if (kind === 'slug') b.setTint(0xff6a1a); else if (kind === 'tetherdart') b.setTint(0x80ffe0); else b.clearTint();
     return b;
   },
   spawnRocket(x, y, a) {

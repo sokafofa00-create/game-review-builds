@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =============================================================================
-  IRONSTORM ARENA - pixel-art side-scrolling arena shooter (vertical slice prototype)
+  MELTFRONT - pixel-art side-scrolling arena shooter (vertical slice prototype)
   Single file - Phaser 4.2.1 from CDN - Arcade Physics - all art procedural; audio procedural with
   optional sample banks beside it (sfx_bank.js, music_bank.js, and AAC copies where Ogg Opus won't decode)
   that it uses when present
@@ -874,7 +874,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IRONSTORM ARENA</title>
+<title>MELTFRONT</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   #game { width: 100vw; height: 100vh; }
@@ -914,12 +914,12 @@
 </style>
 </head>
 <body>
-<div id="boot" role="status" aria-live="polite">IRONSTORM ARENA<small>LOADING</small></div>  <!-- painted while the scripts below load; the title removes it -->
+<div id="boot" role="status" aria-live="polite">MELTFRONT<small>LOADING</small></div>  <!-- painted while the scripts below load; the title removes it -->
 <div id="game"></div>
 <button id="lab-dock" type="button" hidden>Lab controls · F2</button>
 <dialog id="lab-panel" aria-labelledby="lab-title">
   <form id="lab-form">
-    <h1 id="lab-title">Ironstorm Lab</h1>
+    <h1 id="lab-title">Meltfront Lab</h1>
     <p id="lab-room-detail"></p>
     <div class="lab-fields">
       <label><span id="lab-room-label">Room</span><select name="room" aria-labelledby="lab-room-label" autofocus></select></label>
@@ -954,7 +954,7 @@
 if (!window.Phaser) {
   const boot = document.getElementById('boot');
   boot.classList.add('failed');
-  boot.innerHTML = 'IRONSTORM ARENA<small>Phaser could not be loaded, so the game can\'t start. It comes from the jsDelivr CDN, so check your connection and try again. The file must also match its integrity hash.</small><button type="button" onclick="location.reload()">RETRY</button>';
+  boot.innerHTML = 'MELTFRONT<small>Phaser could not be loaded, so the game can\'t start. It comes from the jsDelivr CDN, so check your connection and try again. The file must also match its integrity hash.</small><button type="button" onclick="location.reload()">RETRY</button>';
   throw new Error('Phaser missing');
 }
 
@@ -1252,7 +1252,7 @@ const DIFFS = [                                        // title screen: left / r
   { name: 'NORMAL', dmg: 1, hp: 1, score: 1 },
   { name: 'BRUTAL', dmg: 1.4, hp: 1.25, score: 1.5 },
 ];
-const optNum = (key, def, lo, hi) => { try { const v = parseFloat(localStorage.getItem('ironstorm.' + key)); return v >= lo && v <= hi ? v : def; } catch (err) { return def; } };
+const optNum = (key, def, lo, hi) => { try { const v = parseFloat(localStorage.getItem('meltfront.' + key)); return v >= lo && v <= hi ? v : def; } catch (err) { return def; } };
 const OPTS = { shake: optNum('shake', 1, 0, 1), music: optNum('music', 1, 0, 1), sfx: optNum('sfx', 1, 0, 1), diff: optNum('diff', 1, 0, 2) | 0, flash: optNum('flash', 1, 0, 1), mut: optNum('mut', 0, 0, 5) | 0, muted: optNum('muted', 0, 0, 1) | 0 };   // pause menu / title options, remembered
 // run mutators (OPTIONS): one at a time, remembered
 const MUTATORS = [
@@ -1395,7 +1395,7 @@ const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 // A phone or tablet with no fine pointer can tap through the title but can't play a run without a keyboard or a pad.
 const touchOnly = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (err) { return false; } };
 const loadRec = key => { try { const o = JSON.parse(localStorage.getItem(key) || 'null'); return o && typeof o === 'object' && isFinite(o.score) ? o : null; } catch (err) { return null; } };   // a saved record, or null if it's missing or mangled
-const loadMedals = () => { try { const a = JSON.parse(localStorage.getItem('ironstorm.medals') || '[]'); return Array.isArray(a) ? a : []; } catch (err) { return []; } };
+const loadMedals = () => { try { const a = JSON.parse(localStorage.getItem('meltfront.medals') || '[]'); return Array.isArray(a) ? a : []; } catch (err) { return []; } };
 // ---- perks: after each wave you pick one of three (they stay for the run) ----
 const PERKS = [
   { id: 'hollow', tag: 'HOL', name: 'HOLLOW POINTS', d: ['+20% DAMAGE', 'FROM EVERYTHING', 'YOU DISH OUT'] },
@@ -1524,11 +1524,11 @@ const CODEX = [
   ['overseer', 'THE OVERSEER', '1i', 'BOSS. SHOOT OFF ITS FOUR SHIELD NODES. DODGE THE DEATH LASER.'],
   ['conductor', 'THE CONDUCTOR', '1i', 'BOSS. BLINKS, CHAIN LIGHTNING, LIVE FLOORS, BALL LIGHTNING.'],
 ];
-const SEEN = new Set(Store.get('ironstorm.seen', Array.isArray, []));
+const SEEN = new Set(Store.get('meltfront.seen', Array.isArray, []));
 const markSeen = kind => {                                // adds to the stored list, so another tab's sightings stay
   if (SEEN.has(kind) || !CODEX.some(c => c[0] === kind)) return;
   SEEN.add(kind);
-  const all = Store.update('ironstorm.seen', Array.isArray, [], a => [...new Set([...a, ...SEEN])]);
+  const all = Store.update('meltfront.seen', Array.isArray, [], a => [...new Set([...a, ...SEEN])]);
   if (all) all.forEach(k => SEEN.add(k));
 };
 const POWERS = { dmg: { name: 'OVERDRIVE', col: 0xff3040 }, haste: { name: 'HASTE', col: 0xffe040 }, aegis: { name: 'AEGIS', col: 0x40b0ff }, med: { name: 'MEDPACK', col: 0x40ff80 } };
@@ -1536,21 +1536,21 @@ const POWERS = { dmg: { name: 'OVERDRIVE', col: 0xff3040 }, haste: { name: 'HAST
 const dayKey = () => { const d = new Date(); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };   // UTC, so every time zone shares the day's run
 const seeded = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 // ---- weapon mastery: lifetime kills per gun; 25 / 100 / 250 earn a star (+5% damage each) ----
-const MASTERY = Store.get('ironstorm.mastery', isObj, {});
+const MASTERY = Store.get('meltfront.mastery', isObj, {});
 const masteryStars = id => TUNE.MASTERY.filter(n => (MASTERY[id] || 0) >= n).length;
-const LIFE = Object.assign({ kills: 0, runs: 0, deaths: 0, time: 0 }, Store.get('ironstorm.life', isObj, {}));
+const LIFE = Object.assign({ kills: 0, runs: 0, deaths: 0, time: 0 }, Store.get('meltfront.life', isObj, {}));
 const addCounts = (into, now, base) => { const o = { ...into }; for (const k in now) if (typeof now[k] === 'number') o[k] = (+into[k] || 0) + now[k] - (base[k] || 0); return o; };   // stored + (ours now - ours at the last save)
 let lifeBase = { ...LIFE }, masteryBase = { ...MASTERY };
 const saveLife = () => {
-  const all = Store.update('ironstorm.life', isObj, {}, o => addCounts(o, LIFE, lifeBase));
+  const all = Store.update('meltfront.life', isObj, {}, o => addCounts(o, LIFE, lifeBase));
   if (all) { Object.assign(LIFE, all); lifeBase = { ...LIFE }; }
 };
 const saveMastery = () => {
-  const all = Store.update('ironstorm.mastery', isObj, {}, o => addCounts(o, MASTERY, masteryBase));
+  const all = Store.update('meltfront.mastery', isObj, {}, o => addCounts(o, MASTERY, masteryBase));
   if (all) { Object.assign(MASTERY, all); masteryBase = { ...MASTERY }; }
 };
 let RUNMODE = 'campaign';                                // the title's pick: a key of RUN_MODES ('campaign', 'endless' for OVERTIME, 'daily', 'bossrush')
-const saveOpt = key => { try { localStorage.setItem('ironstorm.' + key, String(OPTS[key])); } catch (err) { /* private mode */ } };
+const saveOpt = key => { try { localStorage.setItem('meltfront.' + key, String(OPTS[key])); } catch (err) { /* private mode */ } };
 const WEAPONS = [
   Object.assign({ id: 'nail', name: 'NAILGUN', gun: 'nail' }, TUNE.NAIL),
   Object.assign({ id: 'shotgun', name: 'SHOTGUN', gun: 'shotgun' }, TUNE.SHOTGUN),
@@ -1660,7 +1660,7 @@ const BLURBS = {
 };
 // Keyboard bindings (#109). The scene reads keys by name (this.keys.W, this.jd.SPACE), and each name sits on one or two
 // physical keys by KeyboardEvent.code, so WASD, the number row and the punctuation weapon keys stay where they are on
-// any layout, whatever the keys print. The defaults are the US positions. OPTIONS > KEYS rebinds them (ironstorm.binds),
+// any layout, whatever the keys print. The defaults are the US positions. OPTIONS > KEYS rebinds them (meltfront.binds),
 // and every hint, the CONTROLS page and the weapon slot labels follow, using the keyboard's own labels where the
 // browser gives them (navigator.keyboard) and the pixel font can draw them.
 const SLOT_NAMES = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO', 'MINUS', 'PLUS', 'BACKSPACE', 'OPEN_BRACKET',
@@ -1696,7 +1696,7 @@ function keyLabel(code) {
 }
 function loadBinds() {                             // a saved binding wins only if it's one or two plausible key codes
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('ironstorm.binds') || 'null'); } catch (err) { /* private mode or junk */ }
+  try { saved = JSON.parse(localStorage.getItem('meltfront.binds') || 'null'); } catch (err) { /* private mode or junk */ }
   const out = {};
   for (const [name, def] of Object.entries(BIND_DEFAULTS)) {
     const v = saved && saved[name];
@@ -1716,13 +1716,13 @@ const PAD_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'BACK', 'START', 
 const padDefaults = () => Object.fromEntries(PAD_ROWS.map(([id, , b]) => [id, b]));
 function loadPadBinds() {                          // saved with the keys; kept only if every action has its own button
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('ironstorm.binds') || 'null')?.pad; } catch (err) { /* private mode or junk */ }
+  try { saved = JSON.parse(localStorage.getItem('meltfront.binds') || 'null')?.pad; } catch (err) { /* private mode or junk */ }
   const ids = PAD_ROWS.map(([id]) => id), ok = isObj(saved) && ids.every(id => Number.isInteger(saved[id]) && saved[id] >= 0 && saved[id] < PAD_NAMES.length) &&
     new Set(ids.map(id => saved[id])).size === ids.length;
   return ok ? Object.fromEntries(ids.map(id => [id, saved[id]])) : padDefaults();
 }
 let PAD_BINDS = loadPadBinds();
-function saveBinds() { try { localStorage.setItem('ironstorm.binds', JSON.stringify({ ...BINDS, pad: PAD_BINDS })); } catch (err) { /* private mode */ } }
+function saveBinds() { try { localStorage.setItem('meltfront.binds', JSON.stringify({ ...BINDS, pad: PAD_BINDS })); } catch (err) { /* private mode */ } }
 const padLabel = id => PAD_NAMES[PAD_BINDS[id]];
 const padRow = id => PAD_ROWS.find(r => r[0] === id)[1];
 const bindLabel = name => keyLabel(BINDS[name][0]);
@@ -2011,7 +2011,7 @@ const SWARM_SKIP = new Set(BOSSY);                 // SWARM never doubles (or th
 const NO_ELITE = new Set([...BOSSY, 'hive', 'turret', 'mimic', 'echo', 'burrower', 'gnat', 'slagling', 'slagmid', 'slagbit', 'demo', 'mirage', 'clinger',
   'eggsac', 'eyenode']);
 const MOD_CARDS = { dark: 'BLACKOUT :: STAY IN THE LIGHT', slag: 'SLAG RAIN :: WATCH THE SKY', lowg: 'LOW GRAVITY :: MIND THE HANG TIME', melt: 'MELTDOWN :: THE FLOOR IS SLAG' };
-const POSTFX = { on: (() => { try { return localStorage.getItem('ironstorm.postfx') !== '0'; } catch (err) { return true; } })() };   // V toggles bloom / warp / grading
+const POSTFX = { on: (() => { try { return localStorage.getItem('meltfront.postfx') !== '0'; } catch (err) { return true; } })() };   // V toggles bloom / warp / grading
 const STYLE_RANKS = [
   { n: 'D', t: 0, c: '#8f9bab' }, { n: 'C', t: 90, c: '#5cc8ff' }, { n: 'B', t: 220, c: '#5cff7a' }, { n: 'A', t: 400, c: '#ffe14a' },
   { n: 'S', t: 640, c: '#ff9a2a' }, { n: 'SS', t: 920, c: '#ff5a3a' }, { n: 'SSS', t: 1250, c: '#ff3aa0' },
@@ -2101,7 +2101,7 @@ const Sfx = {
     this.aacTried = true;
     const add = (src, done) => {
       const el = document.createElement('script'); el.src = src; el.onload = done;
-      el.onerror = () => console.warn(`IRONSTORM ARENA: ${src} didn't load, so this browser plays the synth versions`);
+      el.onerror = () => console.warn(`MELTFRONT: ${src} didn't load, so this browser plays the synth versions`);
       document.head.appendChild(el);
     };
     add('music_bank_aac.js', () => {
@@ -2120,7 +2120,7 @@ const Sfx = {
     }
     Promise.all(jobs).then(() => {
       this.bankDone = true;
-      if (bad && this.opus !== false) console.warn(`IRONSTORM ARENA: ${bad} of ${jobs.length} SFX takes failed to decode; ${this.bankOk() ? 'those sounds play' : 'every sound plays'} the synth version`);
+      if (bad && this.opus !== false) console.warn(`MELTFRONT: ${bad} of ${jobs.length} SFX takes failed to decode; ${this.bankOk() ? 'those sounds play' : 'every sound plays'} the synth version`);
       this.swapHum();
     });
   },
@@ -2782,7 +2782,7 @@ const Music = {
     }, () => {
       if (this.pend[name] !== tok) return;
       delete this.pend[name]; this.failed[name] = true;
-      console.warn(`IRONSTORM ARENA: music track "${name}" failed to decode; the procedural loop plays in its place`);
+      console.warn(`MELTFRONT: music track "${name}" failed to decode; the procedural loop plays in its place`);
       if (this.want === name) this.track(name, true);
     });
   },
@@ -6474,7 +6474,7 @@ const CAMPAIGN_ACTS = [
 const campaignFoesFrom = wave => CAMPAIGN.slice(wave).reduce((total, op) =>   // squads, and the crews that come for you on a route
   total + op.squads.reduce((n, squad) => n + squad.foes.length, 0) + (op.route || []).reduce((n, st) => n + (st.guard?.length ?? 0), 0), 0);
 const CAMPAIGN_TOTAL = campaignFoesFrom(0);
-const CAMPAIGN_KEY = 'ironstorm.campaign.v1';
+const CAMPAIGN_KEY = 'meltfront.campaign.v1';
 const CAMPAIGN_REVISION = 2;
 const ALL_WEAPON_SLOTS = WEAPONS.map((_, i) => i);
 const weaponSlot = id => WEAPONS.findIndex(w => w.id === id);
@@ -6527,7 +6527,7 @@ function campaignCheckpoint(save = loadCampaign()) {
   // A checkpoint only saves after an act is clear. Keep its kills and use the current rosters for the acts ahead.
   return { ...c, revision: CAMPAIGN_REVISION, legacyWeapon, totalEnemies: stats.kills + campaignFoesFrom(c.wave) };
 }
-// A test start (#173): ironstorm.html?act=N saves the checkpoint act N's lift would write for a run that killed every
+// A test start (#173): meltfront.html?act=N saves the checkpoint act N's lift would write for a run that killed every
 // foe before it, with the weapons earned by then (the latest in hand), a perk for each cleared operation (the first
 // from Lockdown's opening offer), full health and the chosen difficulty and mutator. `test` rides on through every
 // lift and keeps the run out of lifetime stats, codex sightings, medals, the best run and the cleared flag.
@@ -6630,7 +6630,7 @@ const overtimeMode = (id, record, dated) => ({                       // OVERTIME
 });
 const campaignMusic = (g, i) => { const op = CAMPAIGN[Math.min(i, CAMPAIGN.length - 1)]; return op.music || (i < CAMPAIGN_ACTS[1].first ? 'stage1' : 'stage2'); };
 const RUN_MODES = {
-  campaign: { id: 'campaign', get waves() { return CAMPAIGN.length; }, get total() { return CAMPAIGN_TOTAL; }, openTotal: false, lifetime: true, record: 'ironstorm.best',
+  campaign: { id: 'campaign', get waves() { return CAMPAIGN.length; }, get total() { return CAMPAIGN_TOTAL; }, openTotal: false, lifetime: true, record: 'meltfront.best',
     dated: false, confirmRestart: true, winCallout: 'FOUNDRY DOWN', smelterCard: true, waveScore: 0,
     difficulty: g => (g.carry ? g.carry.diff : OPTS.diff), mutator: g => (g.carry ? g.carry.mut : OPTS.mut),   // a checkpoint keeps the run's settings
     onWin: g => {
@@ -6658,9 +6658,9 @@ const RUN_MODES = {
     },
     squads: (g, i) => CAMPAIGN[i].squads, rng: () => Math.random, modifier: (g, i) => CAMPAIGN[i].mod ?? null,
     card: (g, i) => [CAMPAIGN[i].name, CAMPAIGN[i].brief], elites: (g, i) => CAMPAIGN[i].elites ?? 0, music: campaignMusic },
-  endless: overtimeMode('endless', 'ironstorm.bestEndless', false),                                   // OVERTIME
-  daily: overtimeMode('daily', 'ironstorm.daily', true),
-  bossrush: { id: 'bossrush', get waves() { return RUSH.length; }, get total() { return RUSH.length; }, openTotal: false, lifetime: true, record: 'ironstorm.bestRush',
+  endless: overtimeMode('endless', 'meltfront.bestEndless', false),                                   // OVERTIME
+  daily: overtimeMode('daily', 'meltfront.daily', true),
+  bossrush: { id: 'bossrush', get waves() { return RUSH.length; }, get total() { return RUSH.length; }, openTotal: false, lifetime: true, record: 'meltfront.bestRush',
     dated: false, confirmRestart: true, winCallout: 'ARENA CLEARED', smelterCard: true, waveScore: 0,
     difficulty: () => OPTS.diff, mutator: () => OPTS.mut,
     onWin: g => g.award('rusher'),
@@ -8222,7 +8222,7 @@ class TitleScene extends Phaser.Scene {
     const de = this.add.image(868, 280, 'glow').setBlendMode(ADD).setTint(0xff3020).setScale(1.6).setAlpha(0.7);
     this.tweens.add({ targets: [dr, de], y: 296, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // text
-    new PixelLabel(this, 480, 84, 'title_logo', { text: 'IRONSTORM ARENA', scale: 10, rows: LOGO_ROWS, shadow: '#000000', originY: 0.5 });
+    new PixelLabel(this, 480, 84, 'title_logo', { text: 'MELTFRONT', scale: 12, rows: LOGO_ROWS, shadow: '#000000', originY: 0.5 });
     new PixelLabel(this, 480, 150, 'title_sub',{ text: CAMPAIGN_ACTS.map(a => a.name).join(' > '), scale: 2, color: '#ff8a1f', shadow: '#000000', originY: 0.5 });   // every act, from the act table
     let best = loadRec(RUN_MODES.campaign.record);
     const medN = loadMedals().length;
@@ -8243,7 +8243,7 @@ class TitleScene extends Phaser.Scene {
     this.mutLbl = new PixelLabel(this, 480, 282, 'title_mut', { maxChars: 30, scale: 2, color: '#c8a0ff', shadow: '#000000', originY: 0.5 }).setText(OPTS.mut ? 'MUTATOR: ' + MUTATORS[OPTS.mut].name : '');
     this.fx = new FX(this, 300, 5);
     this.touchGate = touchOnly() && !PAD.on && !TOUCHPAD.enabled;                              // cleared by the first key press or pad input
-    this.touchNote = new PixelLabel(this, 480, 22, 'title_touch', { text: 'IRONSTORM ARENA NEEDS A KEYBOARD AND MOUSE OR A GAMEPAD', scale: 2, color: '#ff8a5a', shadow: '#000000', originY: 0.5 }).setDepth(30).setVisible(this.touchGate);
+    this.touchNote = new PixelLabel(this, 480, 22, 'title_touch', { text: 'MELTFRONT NEEDS A KEYBOARD AND MOUSE OR A GAMEPAD', scale: 2, color: '#ff8a5a', shadow: '#000000', originY: 0.5 }).setDepth(30).setVisible(this.touchGate);
     this.rotateNote = new PixelLabel(this, 480, 40, 'title_rotate', { text: 'TURN YOUR DEVICE SIDEWAYS FOR A BIGGER VIEW', scale: 1.5, color: '#ffb347', shadow: '#000000', originY: 0.5 }).setDepth(30).setVisible(false);
     this.coarse = touchOnly();
     if (this.input.mouse) this.input.mouse.disableContextMenu();          // right click backs out of a page
@@ -8272,7 +8272,7 @@ class TitleScene extends Phaser.Scene {
     if (actStart !== null) { const act = actStart; actStart = null; this.time.delayedCall(0, () => this.testStart(act)); }
     this.polTitleInit();                                                 // expansion: polish (cosmetic only)
   }
-  // ironstorm.html?act=N (#173): save a test start at act N for a real-speed playtest of a late operation, then open the
+  // meltfront.html?act=N (#173): save a test start at act N for a real-speed playtest of a late operation, then open the
   // CAMPAIGN page on CONTINUE. A checkpoint already saved is only replaced if you say so.
   testStart(raw) {
     const act = Number(raw), save = loadCampaign(), had = campaignCheckpoint(save), last = CAMPAIGN_ACTS.length;
@@ -8290,7 +8290,7 @@ class TitleScene extends Phaser.Scene {
   // while the new pick pops. Cosmetic only: fxRandom, never Math.random.
   polTitleInit() {
     this.polBar = this.add.graphics().setDepth(4.9);                    // under the menu labels and their arrows
-    this.polShine = new PixelLabel(this, 480, 84, 'title_logo_shine', { text: 'IRONSTORM ARENA', scale: 10, color: '#ffffff', originY: 0.5 }).setBlendMode(ADD).setAlpha(0.6).setDepth(1).setVisible(false);
+    this.polShine = new PixelLabel(this, 480, 84, 'title_logo_shine', { text: 'MELTFRONT', scale: 12, color: '#ffffff', originY: 0.5 }).setBlendMode(ADD).setAlpha(0.6).setDepth(1).setVisible(false);
     this.polShineT = 1.2; this.polSel = -1; this.polBx = 0; this.polBy = 0; this.polBw = 0; this.polPop = 0;
   }
   polTitle(dt) {                                                       // update(), after drawMenu
@@ -8500,7 +8500,7 @@ class TitleScene extends Phaser.Scene {
         const dir = a === 'left' ? -1 : 1, id = OPTION_ITEMS[this.subSel].id;
         if (id === 'diff') this.stepDiff(dir);
         else if (OPTION_ITEMS[this.subSel].step) { const key = OPTION_ITEMS[this.subSel].step; if (key !== 'shake' && Sfx.muted) Sfx.toggleMute(); let v = Math.round(OPTS[key] * 4) + (a === 'ok' ? -1 : dir); if (a === 'ok' && v < 0) v = 4; OPTS[key] = clamp(v, 0, 4) / 4; saveOpt(key); if (key !== 'shake') Sfx.applyVolume(); Sfx.ui(); }
-        else if (id === 'postfx') { POSTFX.on = !POSTFX.on; try { localStorage.setItem('ironstorm.postfx', POSTFX.on ? '1' : '0'); } catch (err) { /* private mode */ } Sfx.ui(); }
+        else if (id === 'postfx') { POSTFX.on = !POSTFX.on; try { localStorage.setItem('meltfront.postfx', POSTFX.on ? '1' : '0'); } catch (err) { /* private mode */ } Sfx.ui(); }
         else if (id === 'flash') { OPTS.flash = OPTS.flash ? 0 : 1; saveOpt('flash'); Sfx.ui(); }
         else if (id === 'mut') { OPTS.mut = (OPTS.mut + (a === 'left' ? -1 : 1) + MUTATORS.length) % MUTATORS.length; saveOpt('mut'); Sfx.ui(); }
         else if (a === 'ok' && id === 'controls') { Sfx.ui(); this.showSub('controls'); return; }
@@ -11014,7 +11014,7 @@ class GameScene extends Phaser.Scene {
     } catch (err) { this.pfx = null; }
   }
   applyPostFxEnabled() { const P = this.pfx; if (P) for (const f of [P.bloom, P.barrel, P.cm]) f.active = POSTFX.on; }
-  togglePostFx() { POSTFX.on = !POSTFX.on; try { localStorage.setItem('ironstorm.postfx', POSTFX.on ? '1' : '0'); } catch (err) { /* private mode */ } this.applyPostFxEnabled(); }
+  togglePostFx() { POSTFX.on = !POSTFX.on; try { localStorage.setItem('meltfront.postfx', POSTFX.on ? '1' : '0'); } catch (err) { /* private mode */ } this.applyPostFxEnabled(); }
   warpPulse(v) { if (this.pfx) this.pfx.warp = Math.max(this.pfx.warp, v); }
   impactFrame(n) {                                                     // a couple of stark black-and-white frames on the biggest hits
     if (!OPTS.flash) return;                                            // reduced flashes: none of these
@@ -11829,7 +11829,7 @@ class GameScene extends Phaser.Scene {
     this.medals.add(id);
     const m = MEDALS.find(q => q.id === id); if (!m) return;
     BUS.emit('medal', m);
-    try { const all = loadMedals(); if (!all.includes(id)) { all.push(id); localStorage.setItem('ironstorm.medals', JSON.stringify(all)); } } catch (err) { /* private mode */ }
+    try { const all = loadMedals(); if (!all.includes(id)) { all.push(id); localStorage.setItem('meltfront.medals', JSON.stringify(all)); } } catch (err) { /* private mode */ }
   }
   updateEmpRings(dt, now) {
     const T = TUNE.JAMMER, pb = this.player.body;
@@ -25507,10 +25507,10 @@ class HudScene extends Phaser.Scene {
     this.hint1 = new PixelLabel(this, 480, 500, 'hud_hint1', { maxChars: 80, text: HINT1, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
     this.hint2 = new PixelLabel(this, 480, 518, 'hud_hint2', { maxChars: 80, text: HINT2, scale: 2, color: '#9aa6b4', shadow }).setDepth(3);
     // first-run coach: one prompt at a time, each clears itself when the player does the thing
-    this.coachDone = (() => { try { return localStorage.getItem('ironstorm.coach') === '1'; } catch (err) { return false; } })();
+    this.coachDone = (() => { try { return localStorage.getItem('meltfront.coach') === '1'; } catch (err) { return false; } })();
     this.coachStep = 0; this.coachSteps = [['A / D   MOVE', ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight']], ['SPACE   JUMP', ['Space', 'KeyW', 'ArrowUp']], ['CLICK   FIRE', ['@mouse']], ['SHIFT   DASH', ['ShiftLeft', 'ShiftRight']]];
     this.coachLbl = new PixelLabel(this, 480, 118, 'hud_coach', { maxChars: 24, text: '', scale: 3, color: '#ffe08a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
-    const coachHit = code => { if (this.coachDone) return; const st = this.coachSteps[this.coachStep]; if (st && st[1].includes(code)) { this.coachStep++; this.coachT = 0; if (this.coachStep >= this.coachSteps.length) { this.coachDone = true; try { localStorage.setItem('ironstorm.coach', '1'); } catch (err) { /* private mode */ } } } };
+    const coachHit = code => { if (this.coachDone) return; const st = this.coachSteps[this.coachStep]; if (st && st[1].includes(code)) { this.coachStep++; this.coachT = 0; if (this.coachStep >= this.coachSteps.length) { this.coachDone = true; try { localStorage.setItem('meltfront.coach', '1'); } catch (err) { /* private mode */ } } } };
     window.addEventListener('keydown', e => coachHit(e.code)); window.addEventListener('mousedown', () => coachHit('@mouse'));
     this.mkLbl = new PixelLabel(this, 480, 216, 'hud_mk', { maxChars: 12, scale: 3, color: '#ffe14a', shadow, originY: 0.5 }).setDepth(5).setAlpha(0);
     this.call = new PixelLabel(this, 480, 176, 'hud_call', { maxChars: 16, scale: 5, rows: CALL_ROWS, shadow, originY: 0.5 }).setDepth(5).setAlpha(0);

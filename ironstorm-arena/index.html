@@ -25839,8 +25839,8 @@ class HudScene extends Phaser.Scene {
         if (sx > 8 && sx < VIEW_W - 8 && sy > 8 && sy < VIEW_H - 8) continue;
         n++;
         const cx = VIEW_W / 2, cy = VIEW_H / 2, a = Math.atan2(sy - cy, sx - cx), ca = Math.cos(a), sa = Math.sin(a);
-        const t = Math.min((VIEW_W / 2 - 26) / Math.abs(ca || 1e-6), (VIEW_H / 2 - 26) / Math.abs(sa || 1e-6)), px = cx + ca * t, py = cy + sa * t;
-        const r = big ? 13 : 9, al = 0.55 + 0.35 * Math.sin(time / 140 + n);
+        const t = Math.min((VIEW_W / 2 - 26) / Math.abs(ca || 1e-6), (VIEW_H / 2 - 26) / Math.abs(sa || 1e-6)), px = cx + ca * t; let py = clamp(cy + sa * t, 125, VIEW_H - 50); if (px < 275 && py < 225) py = 225;   // stay clear of the HUD
+        const r = big ? 16 : 12, al = 0.55 + 0.35 * Math.sin(time / 140 + n);
         g.fillStyle(0x000000, al * 0.8).fillTriangle(px + ca * (r + 2), py + sa * (r + 2), px - sa * (r * 0.75 + 2) - ca * 3, py + ca * (r * 0.75 + 2) - sa * 3, px + sa * (r * 0.75 + 2) - ca * 3, py - ca * (r * 0.75 + 2) - sa * 3);
         g.fillStyle(big ? 0xffb040 : 0xff5a3a, al).fillTriangle(px + ca * r, py + sa * r, px - sa * r * 0.75, py + ca * r * 0.75, px + sa * r * 0.75, py - ca * r * 0.75);
       }

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   =============================================================================
-  MELTFRONT - pixel-art side-scrolling arena shooter (vertical slice prototype)
-  Single file - Phaser 4.2.1 from CDN - Arcade Physics - all art procedural; audio procedural with
+  MELTFRONT - pixel-art side-scrolling arena shooter (arena shooter)
+  Single file - Phaser 4.2.1 (bundled) - Arcade Physics - all art procedural; audio procedural with
   optional sample banks beside it (sfx_bank.js, music_bank.js, and AAC copies where Ogg Opus won't decode)
   that it uses when present
   =============================================================================
@@ -8184,7 +8184,7 @@ class BootScene extends Phaser.Scene {
 }
 
 // -----------------------------------------------------------------------------
-let actStart = new URLSearchParams(location.search).get('act');        // ?act=N: a test start at act N (#173), once per page load
+let actStart = (q => q.get('debug') === '1' ? q.get('act') : null)(new URLSearchParams(location.search));        // ?act=N: a test start at act N (#173), once per page load
 class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
@@ -8555,7 +8555,7 @@ class TitleScene extends Phaser.Scene {
     const up = k === 38 || k === 87, down = k === 40 || k === 83, left = k === 37 || k === 65, right = k === 39 || k === 68, ok = k === 13 || k === 32, back = k === 27 || k === 8;
     if (this.sub) { this.subKey(up ? 'up' : down ? 'down' : left ? 'left' : right ? 'right' : ok ? 'ok' : back ? 'back' : k === 81 || k === 33 ? 'pgup' : k === 69 || k === 34 ? 'pgdn' : null); return; }
     if (up || down) { const n = this.menuItems.length; this.menuSel = (this.menuSel + n + (up ? -1 : 1)) % n; Sfx.swap(); }
-    else if (left || right) this.stepDiff(left ? -1 : 1);
+    else if (k === 37 || k === 39) this.stepDiff(k === 37 ? -1 : 1);   // arrow keys only: a stray A/D must not change the difficulty
     else if (ok) this.menuPick(this.menuSel);
     else if (k === 69) this.menuPick(1);
     else if (k === 77) { Sfx.toggleMute(); this.menuHint.setText(this.menuHintText()); }
@@ -9073,10 +9073,25 @@ class GameScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------- helpers ----
+  softLockWatch(dt) {                                                  // safety net: a last foe that cannot be reached is brought to the player
+    if (this.state !== 'play' || this.lab || this.enemiesLeft < 1 || this.enemiesLeft > 3 || this.campaignReserve > 0) { this.wdT = 0; return; }
+    if (this.wdKills !== this.stats.kills) { this.wdKills = this.stats.kills; this.wdT = 0; return; }
+    if ((this.wdT = (this.wdT || 0) + dt) < 40) return;
+    this.wdT = 25;                                                     // retry in 15 s if it was not enough
+    const pb = this.player.body, px = pb.center.x, py = pb.bottom - 6;
+    for (const e of this.enemies.getChildren()) {
+      if (!e.alive || e.def.boss || e.def.anchored || e.summoned) continue;
+      for (const dx of [-220, 220, -140, 140, -300, 300, -80, 80]) {
+        if (!this.solidAt(px + dx, py) && !this.solidAt(px + dx, py - 14) && this.solidAt(px + dx, py + 12)) { e.body.reset(px + dx, py - 8); e.aggro = true; e.aggroT = 99; break; }
+      }
+    }
+  }
   solidAt(x, y) {
+    if (!(x === x && y === y) || x === Infinity || x === -Infinity || y === Infinity || y === -Infinity) return true;   // non-finite coords never throw
     const tx = Math.floor(x / TS), ty = Math.floor(y / TS);
     if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
-    const c = this.grid[ty][tx]; return c === '#' || c === 'x' || c === 'g';
+    const row = this.grid[ty]; if (!row) return true;
+    const c = row[tx]; return c === '#' || c === 'x' || c === 'g';
   }
   stepOk(x, feet) { for (let d = 4; d <= 52; d += 16) if (this.standAt(x, feet + d)) return true; return false; }   // ground ahead, or a drop of 3 tiles at most
   standAt(x, y) {
@@ -9254,7 +9269,8 @@ class GameScene extends Phaser.Scene {
     if (this.onewayDirty) this.rebuildOneways();
     if (this.navDirtyT > 0 && (this.navDirtyT -= dt) <= 0) this.rebuildNav();
     this.updateGibs(dt, now);
-    this.updateRagdolls(dt, now);
+    this.softLockWatch(dt);
+    try { this.updateRagdolls(dt, now); } catch (e) { this.ragdolls.slice().forEach(rd => { try { this.removeRag(rd); } catch (e2) {} }); }
     this.updateAmbient(dt, now);
     this.updateFxSprites(dt);
     this.updateStyle(dt);
@@ -21966,6 +21982,7 @@ Object.assign(GameScene.prototype, {
         if (N.y < Pv.y && Math.abs(N.x - Pv.x) < rd.torsoLen * 0.6 && (Pv.gr || rd.pts[4].gr || rd.pts[6].gr)) { N.vx += rd.tip * 520 * dt; rd.pts[0].vx += rd.tip * 520 * dt; }
       }
       const r = this.stepRag(rd, dt);
+      if (!rd.pts.every(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) < 1e6 && Math.abs(p.y) < 1e6)) { try { this.removeRag(rd); } catch (e) {} continue; }   // a corrupted ragdoll is dropped, never allowed to freeze the game
       if (r.impact && rd.sndT <= 0) {                                  // body slaps the floor
         const p = r.impact; rd.sndT = 0.12;
         if (rd.char < 0.9) this.paintSplat(p.x, p.y + p.r + 1, 2 + Math.min(4, r.impV / 90), true);
@@ -25566,7 +25583,7 @@ class HudScene extends Phaser.Scene {
     on('binds', () => { this.slotKeys.forEach((o, i) => o.setText(SLOT_KEYS[i] || ' ')); this.hint1.setText(PAD.active ? HINT_PAD1 : HINT1); this.hint2.setText(PAD.active ? HINT_PAD2 : HINT2); });
     on('medal', m => this.medQ.push(m)); on('jam', t => { this.jamT = t; });
     on('locked', ids => { this.lockedIds = ids.slice(); });
-    on('perks', this.onPerks); on('perkdone', () => this.setPerkUi(false)); on('perklist', ids => this.lblPerks.setText(ids.length ? 'PERKS ' + ids.map(id => (PERKS.find(q => q.id === id) || {}).tag).join(' ') : ''));
+    on('perks', this.onPerks); on('perkdone', () => this.setPerkUi(false)); on('perklist', ids => this.lblPerks.setText(ids.length ? 'PERKS ' + ids.length : ''));
     this.polInit();                                                      // expansion: polish (cosmetic only)
   }
   // ---- slagforge round: perk cards ----

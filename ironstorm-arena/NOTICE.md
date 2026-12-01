@@ -1,1 +1,1 @@
-IRONSTORM ARENA is a modified version of SLAGHOUSE by saworbit (https://github.com/saworbit/slaghouse), MIT License (see LICENSE). Phaser 4 is MIT. Non-commercial SFX banks were removed; sounds are synthesized.
+MELTFRONT is a modified version of SLAGHOUSE by saworbit (https://github.com/saworbit/slaghouse), MIT License (see LICENSE). Phaser 4 is MIT. Non-commercial SFX banks were removed; sounds are synthesized.

@@ -6837,6 +6837,10 @@ function paintYard(ctx) {                            // ARENA 04: the gantry the
   for (let x = 36 * TS + 6; x < 64 * TS; x += 16) R(ctx, '#8a94a0', x, 2 * TS + 4, 2, 2);
   R(ctx, '#e8b422', 49 * TS, 3 * TS, 2 * TS, 4); R(ctx, '#15161a', 49 * TS + 13, 3 * TS, 6, 4);
   for (let i = 0; i < 12; i++) R(ctx, i % 2 ? '#15161a' : '#e8b422', 44 * TS + i * 16, 18 * TS, 16, 3);
+  const dx = 44 * TS, dy = 18 * TS + 3, dw = 12 * TS, dh = 7 * TS - 3;               // the dais reads as its own object: rust-brown body, bright rim, chevron band
+  R(ctx, '#4a2a1c', dx + 2, dy, dw - 4, dh); R(ctx, '#6a3c26', dx + 2, dy, dw - 4, 3); R(ctx, '#2a140c', dx + 2, dy + dh - 3, dw - 4, 3);
+  R(ctx, '#e8b422', dx, dy, 2, dh); R(ctx, '#e8b422', dx + dw - 2, dy, 2, dh);
+  for (let i = 0; i < 12; i++) { R(ctx, '#e8b422', dx + 8 + i * 16, dy + dh / 2 - 6, 8, 3); R(ctx, '#e8b422', dx + 12 + i * 16, dy + dh / 2 - 3, 4, 3); R(ctx, '#e8b422', dx + 8 + i * 16, dy + dh / 2, 8, 3); }
 }
 const DECOR4 = {
   lamps: [[200, 66], [480, 74], [1120, 74], [1400, 66]],
